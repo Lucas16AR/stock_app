@@ -42,6 +42,62 @@ const FILTROS = [
 
 type IdFiltro = (typeof FILTROS)[number]["id"];
 
+// Orden por columna (clic en el encabezado). Sin orden elegido quedan
+// como vienen del servidor: las más nuevas primero.
+type Direccion = "asc" | "desc";
+type Orden = { columna: IdColumna; direccion: Direccion } | null;
+
+const compararTexto = new Intl.Collator("es", { sensitivity: "base", numeric: true }).compare;
+
+// `valor` devuelve null cuando la gorra no tiene dato (sin precio, sin
+// categoría): esas van siempre al final, sea ascendente o descendente.
+const COLUMNAS = [
+  { id: "nombre", etiqueta: "Nombre", asc: "A → Z", desc: "Z → A", valor: (p: FilaProducto) => p.nombre },
+  { id: "stock", etiqueta: "Stock", asc: "menos primero", desc: "más primero", valor: (p: FilaProducto) => p.cantidad },
+  {
+    id: "precio",
+    etiqueta: "Precio",
+    asc: "más barato primero",
+    desc: "más caro primero",
+    valor: (p: FilaProducto) => (p.precio_venta > 0 ? p.precio_venta : null),
+  },
+  {
+    id: "categorias",
+    etiqueta: "Categorías",
+    asc: "A → Z",
+    desc: "Z → A",
+    valor: (p: FilaProducto) => (p.categorias.length ? [...p.categorias].sort(compararTexto).join(", ") : null),
+  },
+  // Ascendente = publicadas primero (lo que se espera del primer clic).
+  { id: "visible", etiqueta: "Visible", asc: "publicadas primero", desc: "ocultas primero", valor: (p: FilaProducto) => (p.visible_publico ? 0 : 1) },
+] as const;
+
+type IdColumna = (typeof COLUMNAS)[number]["id"];
+
+function ordenar(lista: FilaProducto[], orden: Orden): FilaProducto[] {
+  if (!orden) return lista;
+  const columna = COLUMNAS.find((c) => c.id === orden.columna)!;
+  const signo = orden.direccion === "asc" ? 1 : -1;
+  return [...lista].sort((a, b) => {
+    const va = columna.valor(a);
+    const vb = columna.valor(b);
+    if (va === null || vb === null) {
+      if (va !== vb) return va === null ? 1 : -1;
+    } else {
+      const dif = typeof va === "string" ? compararTexto(va, vb as string) : va - (vb as number);
+      if (dif !== 0) return dif * signo;
+    }
+    // Empate: por nombre, así el orden no "salta" entre clics.
+    return compararTexto(a.nombre, b.nombre);
+  });
+}
+
+// Clic en una columna: ascendente → descendente → sin orden.
+function siguienteOrden(actual: Orden, columna: IdColumna): Orden {
+  if (actual?.columna !== columna) return { columna, direccion: "asc" };
+  return actual.direccion === "asc" ? { columna, direccion: "desc" } : null;
+}
+
 // Columnas en la compu. En el celular cada fila es una tarjeta (flex) y
 // los bloques con `md:contents` se "desarman" en celdas de esta grilla.
 const GRILLA =
@@ -50,6 +106,7 @@ const GRILLA =
 export default function ListaProductos({ productos }: { productos: FilaProducto[] }) {
   const [busqueda, setBusqueda] = useState("");
   const [filtro, setFiltro] = useState<IdFiltro>("todas");
+  const [orden, setOrden] = useState<Orden>(null);
 
   const buscables = useMemo(
     () => productos.map((p) => ({ p, texto: textoBuscable([p.nombre, p.ref_interna, ...p.categorias]) })),
@@ -60,7 +117,7 @@ export default function ListaProductos({ productos }: { productos: FilaProducto[
     [buscables, busqueda]
   );
   const criterio = FILTROS.find((f) => f.id === filtro)!;
-  const visibles = encontrados.filter(criterio.cumple);
+  const visibles = ordenar(encontrados.filter(criterio.cumple), orden);
 
   return (
     <div className="mt-4 flex flex-col gap-3">
@@ -70,18 +127,44 @@ export default function ListaProductos({ productos }: { productos: FilaProducto[
         activo={filtro}
         onElegir={(id) => setFiltro(id as IdFiltro)}
       />
-      <p className="text-xs text-muted" aria-live="polite">
-        Mostrando {visibles.length} de {productos.length}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-muted" aria-live="polite">
+          Mostrando {visibles.length} de {productos.length}
+        </p>
+        {/* En el celular no hay encabezados: el orden se elige acá. */}
+        <label className="flex items-center gap-2 text-xs text-muted md:hidden">
+          Ordenar
+          <select
+            value={orden ? `${orden.columna}:${orden.direccion}` : ""}
+            onChange={(e) => {
+              const [columna, direccion] = e.target.value.split(":");
+              setOrden(columna ? { columna: columna as IdColumna, direccion: direccion as Direccion } : null);
+            }}
+            className="rounded-lg border border-input-border bg-background px-2 py-1 text-xs text-foreground"
+          >
+            <option value="">Más nuevas</option>
+            {COLUMNAS.flatMap((c) =>
+              (["asc", "desc"] as const).map((d) => (
+                <option key={`${c.id}:${d}`} value={`${c.id}:${d}`}>
+                  {c.etiqueta}: {c[d]}
+                </option>
+              ))
+            )}
+          </select>
+        </label>
+      </div>
 
       <div className="overflow-hidden rounded-2xl ring-1 ring-border">
         <div className={`hidden bg-card px-4 py-2 text-sm text-muted ${GRILLA}`}>
           <span />
-          <span>Nombre</span>
-          <span>Stock</span>
-          <span>Precio</span>
-          <span>Categorías</span>
-          <span>Visible</span>
+          {COLUMNAS.map((c) => (
+            <EncabezadoOrden
+              key={c.id}
+              etiqueta={c.etiqueta}
+              direccion={orden?.columna === c.id ? orden.direccion : null}
+              onClick={() => setOrden((actual) => siguienteOrden(actual, c.id))}
+            />
+          ))}
           <span />
         </div>
         <ul>
@@ -112,6 +195,33 @@ export default function ListaProductos({ productos }: { productos: FilaProducto[
         )}
       </div>
     </div>
+  );
+}
+
+function EncabezadoOrden({
+  etiqueta,
+  direccion,
+  onClick,
+}: {
+  etiqueta: string;
+  direccion: Direccion | null;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`${etiqueta}${direccion === "asc" ? ", orden ascendente" : direccion === "desc" ? ", orden descendente" : ""}`}
+      title={direccion === "desc" ? "Quitar orden" : `Ordenar por ${etiqueta.toLowerCase()}`}
+      className={`group flex items-center gap-1 justify-self-start rounded text-left transition hover:text-foreground ${
+        direccion ? "font-semibold text-foreground" : ""
+      }`}
+    >
+      {etiqueta}
+      <span aria-hidden className={`text-xs ${direccion ? "text-accent" : "opacity-0 group-hover:opacity-60"}`}>
+        {direccion === "desc" ? "▼" : "▲"}
+      </span>
+    </button>
   );
 }
 
