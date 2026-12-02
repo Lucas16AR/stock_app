@@ -36,6 +36,7 @@ const FILTROS = [
   { id: "publicadas", etiqueta: "Publicadas", cumple: (p: FilaProducto) => p.visible_publico },
   { id: "ocultas", etiqueta: "Ocultas", cumple: (p: FilaProducto) => !p.visible_publico },
   { id: "sin-precio", etiqueta: "Sin precio", cumple: (p: FilaProducto) => !(p.precio_venta > 0) },
+  { id: "en-stock", etiqueta: "En stock", cumple: (p: FilaProducto) => p.cantidad > 0 },
   { id: "vendidas", etiqueta: "Vendidas", cumple: (p: FilaProducto) => p.cantidad === 0 },
   { id: "sin-lote", etiqueta: "Sin lote", cumple: (p: FilaProducto) => p.lote_id === null },
 ] as const;
