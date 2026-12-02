@@ -16,8 +16,10 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   Auth + Storage).
 - `src/app/page.tsx` y `src/app/producto/[id]/page.tsx`: showroom público.
   Solo muestran productos con `visible_publico = true` (impuesto también
-  por RLS, no solo por el query); los de `cantidad = 0` se muestran al
-  final del catálogo con el cartel "Vendida".
+  por RLS, no solo por el query); los de `cantidad = 0` (vendidas) **nunca
+  muestran precio**: en la home van aparte, abajo de todo, en la sección
+  "Ya vendidas" con `SoldCard` (tarjeta chica, en blanco y negro), y en
+  su página solo con el cartel "Vendida".
 - `src/app/admin/login/`: login (fuera del route group protegido).
 - `src/app/admin/(panel)/`: todo lo protegido (dashboard, productos, lotes,
   ventas, categorías, inventario) comparte `layout.tsx` con la nav. Las

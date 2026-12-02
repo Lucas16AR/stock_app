@@ -75,13 +75,12 @@ export default function ProductCard({
           </span>
         )}
         <h3 className="font-display text-xl leading-none text-foreground">{producto.nombre}</h3>
-        <p
-          className={`mt-auto pt-1 text-base font-bold ${
-            vendida ? "text-muted line-through" : "text-accent"
-          }`}
-        >
-          {formatARS(producto.precio_venta)}
-        </p>
+        {/* Las vendidas nunca muestran precio (en la tienda van en SoldCard). */}
+        {!vendida && (
+          <p className="mt-auto pt-1 text-base font-bold text-accent">
+            {formatARS(producto.precio_venta)}
+          </p>
+        )}
       </div>
     </Link>
   );

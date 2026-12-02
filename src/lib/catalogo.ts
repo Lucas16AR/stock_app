@@ -31,7 +31,9 @@ export function estaVendida(p: Pick<ProductoPublico, "cantidad">) {
 }
 
 // Filtra por categoría y texto, y ordena. Las vendidas siempre van al
-// final, para que lo primero que se vea sea lo que se puede comprar.
+// final, para que lo primero que se vea sea lo que se puede comprar, y
+// entre ellas el orden es siempre de la más nueva a la más vieja: en la
+// tienda no muestran precio, así que ordenarlas por precio no tiene sentido.
 export function armarCatalogo(
   productos: ProductoPublico[],
   { categoriaId, q, orden }: { categoriaId?: number; q: string; orden: Orden }
@@ -51,6 +53,7 @@ export function armarCatalogo(
     const vendidaA = estaVendida(a) ? 1 : 0;
     const vendidaB = estaVendida(b) ? 1 : 0;
     if (vendidaA !== vendidaB) return vendidaA - vendidaB;
+    if (vendidaA) return b.fecha_creacion.localeCompare(a.fecha_creacion);
     if (orden === "precio-asc") return a.precio_venta - b.precio_venta;
     if (orden === "precio-desc") return b.precio_venta - a.precio_venta;
     return b.fecha_creacion.localeCompare(a.fecha_creacion);
