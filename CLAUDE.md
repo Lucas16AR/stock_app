@@ -85,7 +85,10 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
     (`MENSAJE_SIN_PRECIO`).
   - `Buscador` + `FiltrosRapidos` — búsqueda sin tildes
     (`textoBuscable` / `coincide` de `src/lib/busqueda.ts`) y chips con
-    contador.
+    contador. `ListaProductos` además ordena por columna (clic en el
+    encabezado: ascendente → descendente → sin orden; en el celular, un
+    select "Ordenar"). Las gorras sin dato (sin precio, sin categoría)
+    quedan siempre al final.
 - **Ventas**: nunca se insertan ni borran directo en la tabla. Se usan
   las funciones `registrar_venta` / `anular_venta` con `supabase.rpc`,
   que tocan el stock en la misma transacción (ver `docs/SCHEMA.md`). Sus
