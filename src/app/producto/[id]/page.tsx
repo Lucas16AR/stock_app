@@ -38,14 +38,14 @@ function fotosOrdenadas(producto: ProductoPublico) {
 }
 
 // Vista previa al compartir el link (WhatsApp, Instagram, etc.):
-// foto de la gorra, nombre y precio.
+// foto de la gorra, nombre y precio (si está vendida, sin precio).
 export async function generateMetadata(props: PageProps<"/producto/[id]">): Promise<Metadata> {
   const { id } = await props.params;
   const producto = await getProducto(id);
   if (!producto) return { title: `Gorra no encontrada | ${SITE_NAME}` };
 
   const vendida = estaVendida(producto);
-  const precio = formatARS(producto.precio_venta);
+  const precio = vendida ? "" : formatARS(producto.precio_venta);
   const titulo = `${producto.nombre} — ${vendida ? "Vendida" : precio}`;
   const descripcion =
     descripcionPublica(producto.descripcion) ??
@@ -121,13 +121,12 @@ export default async function ProductoPage(props: PageProps<"/producto/[id]">) {
             </h1>
 
             <div className="flex items-center gap-3">
-              <p
-                className={`font-display text-4xl ${
-                  vendida ? "text-muted line-through" : "text-accent"
-                }`}
-              >
-                {formatARS(producto.precio_venta)}
-              </p>
+              {/* Una vendida no muestra precio: queda como muestrario. */}
+              {!vendida && (
+                <p className="font-display text-4xl text-accent">
+                  {formatARS(producto.precio_venta)}
+                </p>
+              )}
               {vendida ? (
                 <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
                   Vendida

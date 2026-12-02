@@ -8,6 +8,7 @@ import Hero from "@/components/Hero";
 import CategoryFilter from "@/components/CategoryFilter";
 import CatalogControls from "@/components/CatalogControls";
 import ProductCard from "@/components/ProductCard";
+import SoldCard from "@/components/SoldCard";
 import WhatsappFloat from "@/components/WhatsappFloat";
 
 export const revalidate = 0;
@@ -45,8 +46,11 @@ export default async function HomePage(props: PageProps<"/">) {
   }
 
   const catalogo = armarCatalogo(todos, { categoriaId, q, orden });
-  const disponiblesEnVista = catalogo.filter((p) => !estaVendida(p)).length;
-  const vendidasEnVista = catalogo.length - disponiblesEnVista;
+  // Las disponibles van en la grilla grande, con precio. Las vendidas van
+  // aparte, más abajo, como muestrario sin precio.
+  const enVenta = catalogo.filter((p) => !estaVendida(p));
+  const vendidas = catalogo.filter((p) => estaVendida(p));
+  const disponiblesEnVista = enVenta.length;
   const hayFiltros = Boolean(categoriaId || q);
 
   return (
@@ -70,12 +74,6 @@ export default async function HomePage(props: PageProps<"/">) {
           <p className="text-sm text-muted">
             <span className="font-semibold text-foreground">{disponiblesEnVista}</span>{" "}
             {disponiblesEnVista === 1 ? "gorra disponible" : "gorras disponibles"}
-            {vendidasEnVista > 0 && (
-              <>
-                {" · "}
-                {vendidasEnVista} {vendidasEnVista === 1 ? "vendida" : "vendidas"}
-              </>
-            )}
           </p>
           {hayFiltros && (
             <Link href="/" scroll={false} className="text-sm font-medium text-accent hover:underline">
@@ -84,12 +82,12 @@ export default async function HomePage(props: PageProps<"/">) {
           )}
         </div>
 
-        {catalogo.length === 0 ? (
+        {enVenta.length === 0 ? (
           <div className="mx-2 flex flex-col items-center gap-3 rounded-2xl bg-card px-6 py-16 text-center ring-1 ring-border">
             <span className="text-4xl">🧢</span>
             <p className="text-muted">
               {hayFiltros
-                ? "No encontramos gorras con ese filtro."
+                ? "No encontramos gorras disponibles con ese filtro."
                 : "No hay gorras disponibles por el momento. Volvé a pasar pronto."}
             </p>
             {hayFiltros && (
@@ -104,10 +102,33 @@ export default async function HomePage(props: PageProps<"/">) {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 px-2 sm:grid-cols-3 lg:grid-cols-4">
-            {catalogo.map((p, i) => (
+            {enVenta.map((p, i) => (
               <ProductCard key={p.id} producto={p} prioridad={i < 4} />
             ))}
           </div>
+        )}
+
+        {vendidas.length > 0 && (
+          <section aria-labelledby="ya-vendidas" className="mt-14 px-2">
+            <div className="flex items-center gap-3 px-2">
+              <h2 id="ya-vendidas" className="font-display text-3xl leading-none text-foreground">
+                Ya vendidas
+              </h2>
+              <span className="rounded-full bg-hover px-2.5 py-0.5 text-xs font-semibold text-muted">
+                {vendidas.length}
+              </span>
+              <span className="h-px flex-1 bg-border" aria-hidden />
+            </div>
+            <p className="mt-2 px-2 text-sm text-muted">
+              Modelos que ya encontraron dueño. ¿Te gustó alguno? Escribinos y vemos de traer uno
+              parecido.
+            </p>
+            <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
+              {vendidas.map((p) => (
+                <SoldCard key={p.id} producto={p} />
+              ))}
+            </div>
+          </section>
         )}
       </main>
       <SiteFooter />
