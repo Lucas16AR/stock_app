@@ -13,6 +13,7 @@ import SiteFooter from "@/components/SiteFooter";
 import Gallery from "@/components/Gallery";
 import WhatsappButton, { mensajeProducto } from "@/components/WhatsappButton";
 import WhatsappFloat from "@/components/WhatsappFloat";
+import RegistroVisitas from "@/components/RegistroVisitas";
 import { InstagramIcon } from "@/components/icons";
 
 export const revalidate = 0;
@@ -181,6 +182,7 @@ export default async function ProductoPage(props: PageProps<"/producto/[id]">) {
       </main>
       <SiteFooter />
       <WhatsappFloat mensaje={mensajeProducto(producto.nombre, vendida)} soloDesktop />
+      <RegistroVisitas productoId={producto.id} />
     </>
   );
 }

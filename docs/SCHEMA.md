@@ -111,6 +111,22 @@ la server action reparte de nuevo el envío de esos lotes.
 **Costo promedio, no FIFO:** no se sabe de qué compra salió cada unidad
 vendida. Por eso anular una compra solo mira el stock total de la gorra.
 
+## Métricas del showroom (tarea 007)
+
+`supabase/migrations/20261203000001_007_eventos.sql`. Tabla **`eventos`**:
+`id`, `tipo` (`vista` o `whatsapp`), `producto_id` (FK, `SET NULL`; null
+en la home o en el botón general), `visitante` (id al azar que guarda el
+navegador, para contar personas distintas), `origen` (host de donde
+llegó, solo en la primera página de la visita), `fecha`.
+
+- La escribe `/api/evento` (`src/app/api/evento/route.ts`), que llama
+  `RegistroVisitas` (componente del showroom) con `sendBeacon`. El
+  endpoint descarta bots y al admin logueado.
+- anon solo tiene `INSERT` de `tipo, producto_id, visitante, origen`
+  (la `fecha` la pone la base); no puede leerla. El admin lee todo.
+- La lee la página Métricas del admin (`/admin/metricas`), con las
+  cuentas en `src/lib/metricas.ts`.
+
 ## Margen vs. precio de venta
 
 `margen` es una referencia interna para el admin: sirve para calcular

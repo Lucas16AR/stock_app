@@ -126,6 +126,14 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   llama a `repartir_envio_lote`); no hay botón de repartir.
   `envioPorGorra()` (`src/lib/lotes.ts`) hace la misma cuenta que la
   base, solo para mostrarla.
+- **Métricas (tarea 007)**: `/admin/metricas` junta ventas por mes,
+  más vendidas, plata en stock, gorras sin movimiento y, del showroom,
+  personas, páginas vistas, clics a WhatsApp por gorra y de dónde llegan.
+  Las cuentas son funciones puras en `src/lib/metricas.ts`; el gráfico es
+  `Barras` (divs, sin librerías). Las visitas las registra
+  `RegistroVisitas` (va en la home y en el detalle de gorra; detecta
+  cualquier link a `wa.me`) → `/api/evento` → tabla `eventos`. Una
+  página nueva del showroom tiene que incluir `<RegistroVisitas />`.
 - Los listados con interacción se separan en dos: la página (server
   component) hace el select y arma filas planas; la lista (client
   component, ej. `ListaProductos`) busca, filtra y dibuja. En el celular

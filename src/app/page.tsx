@@ -10,6 +10,7 @@ import CatalogControls from "@/components/CatalogControls";
 import ProductCard from "@/components/ProductCard";
 import SoldCard from "@/components/SoldCard";
 import WhatsappFloat from "@/components/WhatsappFloat";
+import RegistroVisitas from "@/components/RegistroVisitas";
 
 export const revalidate = 0;
 
@@ -133,6 +134,7 @@ export default async function HomePage(props: PageProps<"/">) {
       </main>
       <SiteFooter />
       <WhatsappFloat />
+      <RegistroVisitas />
     </>
   );
 }
