@@ -12,7 +12,7 @@ import type { LoteOpcion } from "@/components/admin/CamposCompra";
 import { actualizarProducto } from "../../actions";
 
 type ProductoConsulta = Producto & { compras: Compra[] | null; ventas: { cantidad: number }[] | null };
-type LoteConsulta = { id: number; fecha: string; nota: string | null; costo_envio: number; compras: { unidades: number }[] | null };
+type LoteConsulta = { id: number; fecha: string; nota: string | null; costo_envio: number; reparto_envio: "unidad" | "precio"; compras: { unidades: number; precio_compra: number }[] | null };
 
 export default async function EditarProductoPage(props: PageProps<"/admin/productos/[id]">) {
   const { id } = await props.params;
@@ -28,7 +28,7 @@ export default async function EditarProductoPage(props: PageProps<"/admin/produc
     supabase.from("categorias").select("*").order("nombre").returns<Categoria[]>(),
     supabase
       .from("lotes")
-      .select("id, fecha, nota, costo_envio, compras(unidades)")
+      .select("id, fecha, nota, costo_envio, reparto_envio, compras(unidades, precio_compra)")
       .order("fecha", { ascending: false })
       .returns<LoteConsulta[]>(),
   ]);
@@ -42,6 +42,8 @@ export default async function EditarProductoPage(props: PageProps<"/admin/produc
     nota: l.nota,
     costo_envio: Number(l.costo_envio),
     unidades: (l.compras ?? []).reduce((suma, c) => suma + c.unidades, 0),
+    reparto: l.reparto_envio,
+    valor: (l.compras ?? []).reduce((suma, c) => suma + c.unidades * Number(c.precio_compra), 0),
   }));
   const loteDe = new Map(lotes.map((l) => [l.id, l]));
   const foto = primeraFoto(producto.fotos_producto)?.path ?? null;
