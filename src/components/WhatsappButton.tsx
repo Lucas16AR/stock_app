@@ -4,8 +4,8 @@ import { WhatsappIcon } from "@/components/icons";
 
 export function mensajeProducto(nombreProducto: string, vendida = false) {
   return vendida
-    ? `Hola! Vi que la gorra "${nombreProducto}" ya se vendió. ¿Tenés alguna parecida? 🧢`
-    : `Hola! Me interesa la gorra "${nombreProducto}" que vi en el catálogo 🧢`;
+    ? `Hola! Vi que "${nombreProducto}" ya se vendió. ¿Tenés algo parecido?`
+    : `Hola! Me interesa "${nombreProducto}", que vi en el catálogo.`;
 }
 
 export default function WhatsappButton({

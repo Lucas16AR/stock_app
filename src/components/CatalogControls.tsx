@@ -53,7 +53,7 @@ export default function CatalogControls({
   return (
     <div className="flex gap-2 px-4">
       <label className="relative flex-1">
-        <span className="sr-only">Buscar gorras</span>
+        <span className="sr-only">Buscar en el catálogo</span>
         <svg
           viewBox="0 0 24 24"
           aria-hidden
@@ -66,7 +66,7 @@ export default function CatalogControls({
           type="search"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          placeholder="Buscar gorras…"
+          placeholder="Buscar…"
           className="h-11 w-full rounded-full bg-card pl-10 pr-4 text-sm text-foreground ring-1 ring-border outline-none transition placeholder:text-muted focus:ring-2 focus:ring-accent"
         />
         {pending && (

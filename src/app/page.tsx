@@ -74,7 +74,7 @@ export default async function HomePage(props: PageProps<"/">) {
         <div className="flex items-baseline justify-between px-4 pb-3 pt-1">
           <p className="text-sm text-muted">
             <span className="font-semibold text-foreground">{disponiblesEnVista}</span>{" "}
-            {disponiblesEnVista === 1 ? "gorra disponible" : "gorras disponibles"}
+            {disponiblesEnVista === 1 ? "disponible" : "disponibles"}
           </p>
           {hayFiltros && (
             <Link href="/" scroll={false} className="text-sm font-medium text-accent hover:underline">
@@ -88,8 +88,8 @@ export default async function HomePage(props: PageProps<"/">) {
             <span className="text-4xl">🧢</span>
             <p className="text-muted">
               {hayFiltros
-                ? "No encontramos gorras disponibles con ese filtro."
-                : "No hay gorras disponibles por el momento. Volvé a pasar pronto."}
+                ? "No encontramos nada disponible con ese filtro."
+                : "No hay nada disponible por el momento. Volvé a pasar pronto."}
             </p>
             {hayFiltros && (
               <Link
