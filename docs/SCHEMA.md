@@ -5,7 +5,9 @@ Proyecto Supabase: **stockAPP** (región `sa-east-1`, org `Lucas16AR's Org`).
 ## Tablas
 
 - **`categorias`** — `id`, `nombre` (único).
-- **`lotes`** — lotes de compra. `id`, `fecha`, `costo_envio`, `nota`.
+- **`lotes`** — lotes de compra. `id`, `fecha`, `costo_envio`, `nota`,
+  `reparto_envio` (`'unidad'` parejo o `'precio'` según el precio de
+  compra; migración 008).
 - **`productos`** — una gorra = una tarjeta en la tienda. `id`,
   `nombre`, `descripcion`, `cantidad` (stock; desde la 006 solo lo tocan
   las funciones de compras y ventas), `precio_compra`,
@@ -76,7 +78,8 @@ Una función nueva necesita el mismo `revoke ... from public, anon`.
   sin compras queda sin lote y con los costos como estaban.
 - **Envío de un lote, automático:** cada compra del lote lleva
   `round(lotes.costo_envio / unidades de las compras del lote)` por
-  unidad. Lo hace `repartir_envio_lote(p_lote_id)`, que llaman las
+  unidad. Si el lote tiene `reparto_envio = 'precio'`, cada compra lleva
+  `round(costo_envio × precio_compra / Σ unidades × precio_compra)`. Lo hace `repartir_envio_lote(p_lote_id)`, que llaman las
   funciones de compras y la server action al guardar un lote. Las
   compras sin lote tienen el envío cargado a mano.
 - **Venta con costo congelado:** `registrar_venta` (misma firma que en

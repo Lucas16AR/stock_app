@@ -13,7 +13,7 @@ import {
   type Resultado,
 } from "@/lib/acciones";
 import { esDiaValido, fechaParaGuardar, formatFechaCorta, hoyAR } from "@/lib/fechas";
-import { envioPorGorra, leerFechaLote } from "@/lib/lotes";
+import { envioPorGorra, leerFechaLote, leerReparto } from "@/lib/lotes";
 import { leerCompra, mensajeErrorCompra, textoCompras } from "@/lib/compras";
 import { formatARS } from "@/lib/pricing";
 import { mensajeErrorVenta } from "@/lib/ventas";
@@ -79,7 +79,7 @@ export async function crearLote(formData: FormData): Promise<Resultado> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("lotes")
-    .insert({ costo_envio, nota, ...(fecha ? { fecha } : {}) })
+    .insert({ costo_envio, nota, reparto_envio: leerReparto(formData), ...(fecha ? { fecha } : {}) })
     .select("id")
     .single();
   if (error || !data) return fallo(mensajeError(error, "crear el lote"));
@@ -99,9 +99,11 @@ export async function actualizarLote(id: number, formData: FormData): Promise<Re
   if (errorFecha) return fallo(errorFecha);
 
   const supabase = await createClient();
+  const reparto_envio = leerReparto(formData);
   const cambios = {
     costo_envio,
     nota,
+    reparto_envio,
     // Hoy elegido al editar: la hora de ahora.
     ...(fecha !== undefined ? { fecha: fecha ?? new Date().toISOString() } : {}),
   };
@@ -117,9 +119,11 @@ export async function actualizarLote(id: number, formData: FormData): Promise<Re
   const { data: compras } = await supabase.from("compras").select("unidades").eq("lote_id", id);
   const unidades = (compras ?? []).reduce((suma, c) => suma + c.unidades, 0);
   return exito(
-    unidades > 0
-      ? `Lote #${id} guardado · envío ${formatARS(envioPorGorra(costo_envio, unidades))} por gorra`
-      : `Lote #${id} guardado`
+    unidades === 0
+      ? `Lote #${id} guardado`
+      : reparto_envio === "precio"
+        ? `Lote #${id} guardado · envío repartido según el precio`
+        : `Lote #${id} guardado · envío ${formatARS(envioPorGorra(costo_envio, unidades))} por unidad`
   );
 }
 

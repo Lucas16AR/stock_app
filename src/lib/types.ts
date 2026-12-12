@@ -15,6 +15,8 @@ export type Lote = {
   fecha: string;
   costo_envio: number;
   nota: string | null;
+  // 'unidad' (parejo) o 'precio' (según el precio de compra). Migración 008.
+  reparto_envio: "unidad" | "precio";
 };
 
 export type Producto = {

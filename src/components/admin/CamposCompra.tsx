@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatFecha } from "@/lib/fechas";
-import { envioPorGorra } from "@/lib/lotes";
+import { envioDeCompra, type RepartoEnvio } from "@/lib/lotes";
 import { formatARS } from "@/lib/pricing";
 
 // Un lote para elegir en una compra, con lo que hace falta para estimar
@@ -14,6 +14,9 @@ export type LoteOpcion = {
   costo_envio: number;
   // Unidades que ya tiene cargadas el lote.
   unidades: number;
+  // Cómo reparte el envío y Σ unidades × precio de sus compras.
+  reparto: RepartoEnvio;
+  valor: number;
 };
 
 export type ValoresCompra = {
@@ -69,6 +72,9 @@ export default function CamposCompra({
 
   const lote = lotes ? (lotes.find((l) => l.id === v.lote_id) ?? null) : loteFijo;
   const unidadesLote = lote ? lote.unidades - unidadesPrevias + (v.unidades > 0 ? v.unidades : 0) : 0;
+  const valorLote = lote
+    ? lote.valor - unidadesPrevias * (inicial?.precio ?? 0) + Math.max(v.unidades, 0) * Math.max(v.precio, 0)
+    : 0;
   const id = (nombre: string) => `${idPrefijo}-${nombre}`;
   const numero = (texto: string) => (texto === "" ? 0 : Number(texto));
 
@@ -141,7 +147,7 @@ export default function CamposCompra({
         <div className="flex flex-col justify-center rounded-lg bg-hover px-3 py-2 text-xs text-muted">
           <span>Envío (c/u): lo reparte el lote</span>
           <span className="font-semibold text-foreground">
-            ≈ {formatARS(envioPorGorra(Number(lote.costo_envio), unidadesLote))}
+            ≈ {formatARS(envioDeCompra(Number(lote.costo_envio), lote.reparto, unidadesLote, valorLote, v.precio))}
           </span>
         </div>
       ) : (
@@ -182,5 +188,12 @@ export default function CamposCompra({
 export function envioEstimado(v: ValoresCompra, lotes: LoteOpcion[]) {
   const lote = lotes.find((l) => l.id === v.lote_id);
   if (!lote) return v.envio;
-  return envioPorGorra(Number(lote.costo_envio), lote.unidades + Math.max(v.unidades, 0));
+  const unidades = Math.max(v.unidades, 0);
+  return envioDeCompra(
+    Number(lote.costo_envio),
+    lote.reparto,
+    lote.unidades + unidades,
+    lote.valor + unidades * Math.max(v.precio, 0),
+    v.precio
+  );
 }

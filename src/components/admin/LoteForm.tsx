@@ -39,7 +39,17 @@ export default function LoteForm({
           defaultValue={lote?.costo_envio ?? 0}
           className={campo}
         />
-        <p className="mt-1 text-xs text-muted">Se reparte solo entre las gorras del lote, por unidad.</p>
+      </div>
+      <div>
+        <label htmlFor="lote-reparto" className="mb-1 block text-xs text-muted">Cómo se reparte el envío</label>
+        <select id="lote-reparto" name="reparto_envio" defaultValue={lote?.reparto_envio ?? "unidad"} className={campo}>
+          <option value="unidad">Parejo: lo mismo por cada unidad</option>
+          <option value="precio">Según el precio de compra de cada cosa</option>
+        </select>
+        <p className="mt-1 text-xs text-muted">
+          Se reparte solo entre las compras del lote. &quot;Según el precio&quot; conviene cuando el lote mezcla cosas
+          caras y baratas (ej. lonas e individuales).
+        </p>
       </div>
       <div>
         <label htmlFor="lote-nota" className="mb-1 block text-xs text-muted">Nota (opcional)</label>

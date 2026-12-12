@@ -68,7 +68,16 @@ export default async function EditarLotePage(props: PageProps<"/admin/lotes/[id]
   }));
   const resumen = resumenCompras(compras);
   const costoEnvio = Number(lote.costo_envio);
-  const opcion: LoteOpcion = { id: lote.id, fecha: lote.fecha, nota: lote.nota, costo_envio: costoEnvio, unidades: resumen.unidades };
+  const valor = compras.reduce((suma, c) => suma + c.unidades * c.precio_compra, 0);
+  const opcion: LoteOpcion = {
+    id: lote.id,
+    fecha: lote.fecha,
+    nota: lote.nota,
+    costo_envio: costoEnvio,
+    unidades: resumen.unidades,
+    reparto: lote.reparto_envio,
+    valor,
+  };
 
   const filas: FilaCompra[] = compras
     .map((c) => ({
@@ -116,9 +125,20 @@ export default async function EditarLotePage(props: PageProps<"/admin/lotes/[id]
               {" · "}
               Invertido {formatARS(resumen.invertido)} (compras) + {formatARS(costoEnvio)} (envío)
               <br />
-              Envío por gorra: {formatARS(costoEnvio)} ÷ {resumen.unidades} ={" "}
-              <span className="font-semibold text-foreground">{formatARS(envioPorGorra(costoEnvio, resumen.unidades))}</span>
-              {" "}(se reparte solo al cargar gorras o al guardar el lote)
+              {lote.reparto_envio === "precio" && valor > 0 ? (
+                <>
+                  Envío según el precio: {formatARS(costoEnvio)} ÷ {formatARS(valor)} ={" "}
+                  <span className="font-semibold text-foreground">
+                    {(Math.round((costoEnvio / valor) * 1000) / 10).toLocaleString("es-AR")}% del precio de compra
+                  </span>
+                </>
+              ) : (
+                <>
+                  Envío por unidad: {formatARS(costoEnvio)} ÷ {resumen.unidades} ={" "}
+                  <span className="font-semibold text-foreground">{formatARS(envioPorGorra(costoEnvio, resumen.unidades))}</span>
+                </>
+              )}
+              {" "}(se reparte solo al cargar compras o al guardar el lote)
             </p>
           )}
         </div>

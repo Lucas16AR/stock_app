@@ -123,8 +123,10 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
 - **Lotes**: un lote se cuenta por sus compras: "50 gorras · 49
   modelos" (`resumenCompras()`). El envío se reparte solo al cargar,
   corregir o anular una compra y al guardar el lote (`actualizarLote`
-  llama a `repartir_envio_lote`); no hay botón de repartir.
-  `envioPorGorra()` (`src/lib/lotes.ts`) hace la misma cuenta que la
+  llama a `repartir_envio_lote`); no hay botón de repartir. Cada lote
+  elige cómo (`reparto_envio`, migración 008): parejo por unidad o según
+  el precio de compra (para lotes que mezclan cosas caras y baratas).
+  `envioPorGorra()` / `envioDeCompra()` (`src/lib/lotes.ts`) hacen la misma cuenta que la
   base, solo para mostrarla.
 - **Métricas (tarea 007)**: `/admin/metricas` junta ventas por mes,
   más vendidas, plata en stock, gorras sin movimiento y, del showroom,
