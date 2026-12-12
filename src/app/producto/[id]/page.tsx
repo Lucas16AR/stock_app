@@ -39,11 +39,11 @@ function fotosOrdenadas(producto: ProductoPublico) {
 }
 
 // Vista previa al compartir el link (WhatsApp, Instagram, etc.):
-// foto de la gorra, nombre y precio (si está vendida, sin precio).
+// foto del producto, nombre y precio (si está vendida, sin precio).
 export async function generateMetadata(props: PageProps<"/producto/[id]">): Promise<Metadata> {
   const { id } = await props.params;
   const producto = await getProducto(id);
-  if (!producto) return { title: `Gorra no encontrada | ${SITE_NAME}` };
+  if (!producto) return { title: `Producto no encontrado | ${SITE_NAME}` };
 
   const vendida = estaVendida(producto);
   const precio = vendida ? "" : formatARS(producto.precio_venta);
@@ -51,8 +51,8 @@ export async function generateMetadata(props: PageProps<"/producto/[id]">): Prom
   const descripcion =
     descripcionPublica(producto.descripcion) ??
     (vendida
-      ? `Esta ya se vendió. Mirá las otras gorras de ${SITE_NAME}.`
-      : `Pieza única a ${precio}. Consultala por WhatsApp — ${SITE_NAME}, ${UBICACION}.`);
+      ? `Esta ya se vendió. Mirá lo demás de ${SITE_NAME}.`
+      : `${producto.cantidad === 1 ? "Pieza única a" : "A"} ${precio}. Consultá por WhatsApp — ${SITE_NAME}, ${UBICACION}.`);
   const foto = fotosOrdenadas(producto)[0]?.url;
 
   return {
@@ -152,8 +152,8 @@ export default async function ProductoPage(props: PageProps<"/producto/[id]">) {
                 </p>
               ) : producto.cantidad === 1 ? (
                 <p>
-                  <span className="font-semibold text-foreground">Hay una sola.</span> Cada gorra
-                  es una pieza única: cuando se vende, no vuelve.
+                  <span className="font-semibold text-foreground">Hay una sola.</span> Es una
+                  pieza única: cuando se vende, no vuelve.
                 </p>
               ) : (
                 <p>
