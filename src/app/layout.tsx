@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Inter } from "next/font/google";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL, UBICACION } from "@/lib/site";
 import "./globals.css";
@@ -28,12 +28,28 @@ export const metadata: Metadata = {
     locale: "es_AR",
     images: [{ url: "/brand/logo.png", width: 912, height: 736, alt: SITE_NAME }],
   },
+  // Al instalarla en iPhone ("Agregar a inicio") se abre sin la barra
+  // de Safari. El manifest (app/manifest.ts) cubre Android.
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "default",
+  },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} — Catálogo de gorras`,
     description: DESCRIPCION,
     images: ["/brand/logo.png"],
   },
+};
+
+// Color de la barra del celular (y de la app instalada) según el tema
+// del sistema: crema en claro, tinta en oscuro.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f2ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#171412" },
+  ],
 };
 
 // Corre antes de pintar la página para evitar el flash del tema

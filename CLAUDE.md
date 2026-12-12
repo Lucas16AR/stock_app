@@ -176,6 +176,15 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   (o el del sistema vía `prefers-color-scheme`) **antes** de pintar, para
   evitar el flash de tema equivocado. Si tocás el layout, no lo saques.
 
+## App instalable (PWA)
+
+`src/app/manifest.ts` hace que el sitio se instale en el celular como
+app "Indy Caps" (abre en `/admin`; sin sesión, el proxy manda al login).
+Los íconos están en `public/pwa/` (192/512 normales y `maskable` con el
+logo más chico para que Android lo pueda recortar en círculo), generados
+desde `public/brand/mark.png` sobre el fondo `mark-bg`. El color de la
+barra va en `viewport.themeColor` de `src/app/layout.tsx`.
+
 ## Estado del deploy
 
 En producción en Vercel: **https://stock-app-six-woad.vercel.app**
