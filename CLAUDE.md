@@ -95,6 +95,12 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   las funciones `registrar_venta` / `anular_venta` con `supabase.rpc`,
   que tocan el stock en la misma transacción (ver `docs/SCHEMA.md`). Sus
   errores se traducen con `mensajeErrorVenta()` (`src/lib/ventas.ts`).
+- **Venta de varios productos (tarea 009)**: el formulario de Ventas
+  arma una lista; con un solo ítem va por `registrar_venta`, con varios
+  por `registrar_venta_conjunta`, que reparte el "cobrado en total" entre
+  los ítems proporcional a su precio (`repartirCobrado()` muestra la misma
+  cuenta). En el historial (`HistorialVentas`) la conjunta es un bloque
+  desplegable que se anula entera (`anularVentaConjunta`).
 - **Fechas del admin en hora argentina**: el servidor corre en UTC. Usá
   `formatFecha()` / `hoyAR()` de `src/lib/fechas.ts`, nunca
   `toLocaleDateString` sin `timeZone`. Un día elegido en un formulario

@@ -62,6 +62,29 @@ caso, el mediodía de ese día en Argentina (`fechaParaGuardar()` en
 `src/lib/fechas.ts`). Los errores se traducen en `src/lib/ventas.ts`.
 Una función nueva necesita el mismo `revoke ... from public, anon`.
 
+## Ventas de varios productos (tarea 009)
+
+`supabase/migrations/20261212000002_009_ventas_conjuntas.sql`.
+
+- **`ventas_conjuntas`** — `id`, `fecha`, `total_lista` (suma de los
+  precios de lista de los ítems), `total_cobrado` (lo que pagó la
+  persona). Sin lectura pública.
+- Cada ítem sigue siendo una fila de `ventas`, con `conjunta_id` (FK,
+  `RESTRICT`) y `precio_lista` (precio por unidad antes del descuento).
+  Su `precio_venta` es lo cobrado por unidad después de repartir el
+  descuento, así ganancia y métricas salen bien sin cambiar nada.
+- **`registrar_venta_conjunta(p_items jsonb, p_total, p_fecha default
+  now())`** → id. `p_items`: `[{producto_id, cantidad, precio}]`.
+  Valida el stock de todos (error `stock_insuficiente:<stock>:<nombre>`),
+  reparte `p_total` proporcional a precio × cantidad (cada línea redondeada
+  a un múltiplo de su cantidad; el resto lo absorbe el ítem de 1 unidad más
+  caro) y llama a `registrar_venta` por ítem. Otros errores: `sin_items`,
+  `total_invalido`, `producto_repetido`. `repartirCobrado()`
+  (`src/lib/ventas.ts`) hace la misma cuenta para mostrarla.
+- **`anular_venta_conjunta(p_id)`**: devuelve el stock de todos los ítems
+  y borra la venta. `anular_venta` sobre un ítem de una conjunta da
+  `venta_en_conjunta`.
+
 ## Compras, costo promedio y envío por lote (tarea 006)
 
 `supabase/migrations/20261117000001_006_compras.sql`. Todas

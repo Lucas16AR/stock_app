@@ -488,35 +488,69 @@ function revalidarVentas(productoId: number) {
   revalidatePath(`/producto/${productoId}`);
 }
 
+// Una venta puede tener uno o varios productos (campo `items`, JSON con
+// {producto_id, cantidad, precio}). Con uno solo va por registrar_venta,
+// como siempre; con varios, por registrar_venta_conjunta (migración 009),
+// que reparte lo cobrado (`cobrado`) entre los ítems.
 export async function registrarVenta(formData: FormData): Promise<Resultado> {
-  const producto_id = Number(formData.get("producto_id"));
-  const cantidad = Number(formData.get("cantidad") || 0);
-  const precio = Number(formData.get("precio_venta"));
-  const dia = String(formData.get("fecha") || "");
-
-  if (!Number.isInteger(producto_id) || producto_id <= 0) return fallo("Elegí qué gorra se vendió.");
-  if (!Number.isInteger(cantidad) || cantidad <= 0) return fallo("La cantidad tiene que ser 1 o más.");
-  if (formData.get("precio_venta") === "" || !Number.isFinite(precio) || precio < 0) {
-    return fallo("Cargá el precio de venta.");
+  let crudos: unknown;
+  try {
+    crudos = JSON.parse(String(formData.get("items") || "[]"));
+  } catch {
+    crudos = null;
   }
+  if (!Array.isArray(crudos) || crudos.length === 0) return fallo("Elegí qué se vendió.");
+  const items = crudos.map((it) => ({
+    producto_id: Number(it?.producto_id),
+    cantidad: Number(it?.cantidad),
+    precio: it?.precio === "" || it?.precio == null ? NaN : Number(it.precio),
+  }));
+  for (const it of items) {
+    if (!Number.isInteger(it.producto_id) || it.producto_id <= 0) return fallo("Elegí qué se vendió.");
+    if (!Number.isInteger(it.cantidad) || it.cantidad <= 0) return fallo("La cantidad tiene que ser 1 o más.");
+    if (!Number.isFinite(it.precio) || it.precio < 0) return fallo("Cargá el precio de cada producto.");
+  }
+  if (new Set(items.map((it) => it.producto_id)).size !== items.length) {
+    return fallo(mensajeErrorVenta({ message: "producto_repetido" }, "registrar la venta"));
+  }
+
+  const conjunta = items.length > 1;
+  const cobrado = Number(formData.get("cobrado"));
+  if (conjunta && (formData.get("cobrado") === "" || !Number.isFinite(cobrado) || cobrado < 0)) {
+    return fallo("Cargá cuánto cobraste en total.");
+  }
+
+  const dia = String(formData.get("fecha") || "");
   if (!esDiaValido(dia)) return fallo("Elegí la fecha de la venta.");
   const hoy = hoyAR();
   if (dia > hoy) return fallo("La fecha de la venta no puede ser posterior a hoy.");
 
   const supabase = await createClient();
   const fecha = fechaParaGuardar(dia, hoy);
-  const { error } = await supabase.rpc("registrar_venta", {
-    p_producto_id: producto_id,
-    p_cantidad: cantidad,
-    p_precio: precio,
-    ...(fecha ? { p_fecha: fecha } : {}),
-  });
+  const { error } = conjunta
+    ? await supabase.rpc("registrar_venta_conjunta", {
+        p_items: items,
+        p_total: cobrado,
+        ...(fecha ? { p_fecha: fecha } : {}),
+      })
+    : await supabase.rpc("registrar_venta", {
+        p_producto_id: items[0].producto_id,
+        p_cantidad: items[0].cantidad,
+        p_precio: items[0].precio,
+        ...(fecha ? { p_fecha: fecha } : {}),
+      });
   if (error) return fallo(mensajeErrorVenta(error, "registrar la venta"));
 
-  const { data: producto } = await supabase.from("productos").select("nombre").eq("id", producto_id).maybeSingle();
-  revalidarVentas(producto_id);
+  for (const it of items) revalidarVentas(it.producto_id);
+  const cuando = fecha ? ` (${formatFechaCorta(fecha)})` : "";
+  if (conjunta) {
+    const unidades = items.reduce((acc, it) => acc + it.cantidad, 0);
+    return exito(`Venta registrada: ${plural(unidades, "producto")} por ${formatARS(cobrado)}${cuando}`);
+  }
+  const { data: producto } = await supabase.from("productos").select("nombre").eq("id", items[0].producto_id).maybeSingle();
   const quien = producto?.nombre ?? "la gorra";
-  return exito(`Venta registrada: ${cantidad > 1 ? `${cantidad} × ` : ""}${quien}${fecha ? ` (${formatFechaCorta(fecha)})` : ""}`);
+  const cantidad = items[0].cantidad;
+  return exito(`Venta registrada: ${cantidad > 1 ? `${cantidad} × ` : ""}${quien}${cuando}`);
 }
 
 export async function anularVenta(ventaId: number): Promise<Resultado> {
@@ -537,4 +571,23 @@ export async function anularVenta(ventaId: number): Promise<Resultado> {
   revalidarVentas(venta.producto_id);
   const nombre = venta.productos?.nombre ?? "La gorra";
   return exito(`Venta anulada · ${nombre} volvió al stock${venta.cantidad > 1 ? ` (+${venta.cantidad})` : ""}`);
+}
+
+export async function anularVentaConjunta(conjuntaId: number): Promise<Resultado> {
+  if (!Number.isInteger(conjuntaId)) return fallo("Pedido inválido. Recargá la página.");
+  const supabase = await createClient();
+
+  const { data: items, error: leerError } = await supabase
+    .from("ventas")
+    .select("producto_id, cantidad")
+    .eq("conjunta_id", conjuntaId)
+    .returns<{ producto_id: number; cantidad: number }[]>();
+  if (leerError) return fallo(mensajeError(leerError, "anular la venta"));
+
+  const { error } = await supabase.rpc("anular_venta_conjunta", { p_id: conjuntaId });
+  if (error) return fallo(mensajeErrorVenta(error, "anular la venta"));
+
+  for (const it of items ?? []) revalidarVentas(it.producto_id);
+  const unidades = (items ?? []).reduce((acc, it) => acc + it.cantidad, 0);
+  return exito(`Venta anulada · ${plural(unidades, "producto volvió", "productos volvieron")} al stock`);
 }
