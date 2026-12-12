@@ -4,7 +4,7 @@ import { primeraFoto } from "@/lib/fotos";
 import { plural } from "@/lib/acciones";
 import { hoyAR, inicioMesAR, nombreMesAR } from "@/lib/fechas";
 import VentaForm, { type GorraVendible } from "@/components/admin/VentaForm";
-import HistorialVentas, { type FilaVenta } from "@/components/admin/HistorialVentas";
+import HistorialVentas, { type EntradaVenta, type FilaVenta } from "@/components/admin/HistorialVentas";
 
 export const revalidate = 0;
 
@@ -25,6 +25,9 @@ type VentaConsulta = {
   cantidad: number;
   precio_venta: number;
   fecha: string;
+  conjunta_id: number | null;
+  precio_lista: number | null;
+  ventas_conjuntas: { total_lista: number; total_cobrado: number } | null;
   productos: {
     nombre: string;
     ref_interna: string | null;
@@ -45,7 +48,9 @@ export default async function VentasPage() {
       .returns<GorraConsulta[]>(),
     supabase
       .from("ventas")
-      .select("id, cantidad, precio_venta, fecha, productos(nombre, ref_interna, visible_publico, fotos_producto(path, orden))")
+      .select(
+        "id, cantidad, precio_venta, fecha, conjunta_id, precio_lista, ventas_conjuntas(total_lista, total_cobrado), productos(nombre, ref_interna, visible_publico, fotos_producto(path, orden))"
+      )
       .order("fecha", { ascending: false })
       .order("id", { ascending: false })
       .limit(50)
@@ -67,16 +72,42 @@ export default async function VentasPage() {
     categorias: (g.categorias ?? []).map((c) => c.nombre),
   }));
 
-  const ventas: FilaVenta[] = (ventasRes.data ?? []).map((v) => ({
-    id: v.id,
-    nombre: v.productos?.nombre ?? "Gorra borrada",
-    ref_interna: v.productos?.ref_interna ?? null,
-    foto: primeraFoto(v.productos?.fotos_producto)?.path ?? null,
-    visible: v.productos?.visible_publico ?? false,
-    cantidad: v.cantidad,
-    precio: Number(v.precio_venta),
-    fecha: v.fecha,
-  }));
+  // Las ventas de varios productos se juntan en una sola entrada, en el
+  // lugar de su primer ítem (todas tienen la misma fecha).
+  const entradas: EntradaVenta[] = [];
+  const conjuntas = new Map<number, Extract<EntradaVenta, { tipo: "conjunta" }>>();
+  for (const v of ventasRes.data ?? []) {
+    const fila: FilaVenta = {
+      id: v.id,
+      nombre: v.productos?.nombre ?? "Producto borrado",
+      ref_interna: v.productos?.ref_interna ?? null,
+      foto: primeraFoto(v.productos?.fotos_producto)?.path ?? null,
+      visible: v.productos?.visible_publico ?? false,
+      cantidad: v.cantidad,
+      precio: Number(v.precio_venta),
+      precioLista: v.precio_lista == null ? null : Number(v.precio_lista),
+      fecha: v.fecha,
+    };
+    if (v.conjunta_id == null) {
+      entradas.push({ tipo: "suelta", venta: fila });
+      continue;
+    }
+    let grupo = conjuntas.get(v.conjunta_id);
+    if (!grupo) {
+      grupo = {
+        tipo: "conjunta",
+        id: v.conjunta_id,
+        fecha: v.fecha,
+        totalLista: Number(v.ventas_conjuntas?.total_lista ?? 0),
+        totalCobrado: Number(v.ventas_conjuntas?.total_cobrado ?? 0),
+        items: [],
+      };
+      conjuntas.set(v.conjunta_id, grupo);
+      entradas.push(grupo);
+    }
+    grupo.items.push(fila);
+  }
+  const cantidadFilas = ventasRes.data?.length ?? 0;
 
   const delMes = mesRes.data ?? [];
   const unidadesMes = delMes.reduce((acc, v) => acc + v.cantidad, 0);
@@ -99,13 +130,13 @@ export default async function VentasPage() {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-xl text-foreground">Historial</h2>
           <p className="text-sm text-muted">
-            En {nombreMesAR()}: <span className="font-semibold text-foreground">{plural(unidadesMes, "gorra")}</span>
+            En {nombreMesAR()}: <span className="font-semibold text-foreground">{plural(unidadesMes, "producto")}</span>
             {" · "}
             <span className="font-semibold text-accent">{formatARS(totalMes)}</span>
           </p>
         </div>
-        <HistorialVentas ventas={ventas} />
-        {ventas.length === 50 && <p className="text-xs text-muted">Se muestran las últimas 50 ventas.</p>}
+        <HistorialVentas entradas={entradas} />
+        {cantidadFilas === 50 && <p className="text-xs text-muted">Se muestran las últimas 50 ventas.</p>}
       </section>
     </div>
   );
