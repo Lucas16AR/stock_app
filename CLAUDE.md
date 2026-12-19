@@ -142,6 +142,12 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   `RegistroVisitas` (va en la home y en el detalle de gorra; detecta
   cualquier link a `wa.me`) → `/api/evento` → tabla `eventos`. Una
   página nueva del showroom tiene que incluir `<RegistroVisitas />`.
+- **Separar plata**: `/admin/separar` es una calculadora (sin base de
+  datos propia) que reparte lo cobrado: 57% recompra, 21% facultad, 15%
+  reinversión, 7% personal. Los porcentajes viven en `REPARTO`
+  (`src/lib/separar.ts`); `separarPlata()` redondea a pesos y el resto va a
+  recompra. Los atajos suman lo vendido hoy y en el mes; las fiadas no se
+  separan hasta cobrarlas.
 - Los listados con interacción se separan en dos: la página (server
   component) hace el select y arma filas planas; la lista (client
   component, ej. `ListaProductos`) busca, filtra y dibuja. En el celular
