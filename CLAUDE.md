@@ -155,8 +155,13 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   datos propia) que reparte lo cobrado: 57% recompra, 21% facultad, 15%
   reinversión, 7% personal. Los porcentajes viven en `REPARTO`
   (`src/lib/separar.ts`); `separarPlata()` redondea a pesos y el resto va a
-  recompra. Los atajos suman lo vendido hoy y en el mes; las fiadas no se
-  separan hasta cobrarlas.
+  recompra. Tiene dos modos: **Según lo vendido** (por defecto) elige
+  ventas registradas (hoy, ayer, este mes o el anterior, con casillas para
+  sacar las fiadas o ya separadas) y usa `separarSegunCosto()`: la
+  recompra es el costo real (`ventas.costo_unitario`) y la ganancia se
+  reparte 21 : 15 : 7; marca los productos cuyo costo pasa el 57% y
+  muestra cuánto faltaría o sobraría con el 57% fijo. **Monto a mano**
+  usa los % fijos. Las fiadas no se separan hasta cobrarlas.
 - Los listados con interacción se separan en dos: la página (server
   component) hace el select y arma filas planas; la lista (client
   component, ej. `ListaProductos`) busca, filtra y dibuja. En el celular
