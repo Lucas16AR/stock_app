@@ -1,4 +1,5 @@
 import { mensajeError } from "./acciones";
+import { diaAR } from "./fechas";
 
 // Traduce los errores de las funciones registrar_venta / anular_venta
 // (migración 005) a castellano para el aviso.
@@ -63,4 +64,19 @@ export function repartirCobrado(items: ItemVenta[], cobrado: number): number[] {
   );
   lineas[ajuste] = cobrado - lineas.reduce((acc, l) => acc + l, 0);
   return lineas.map((l, i) => Math.round((l / items[i].cantidad) * 100) / 100);
+}
+
+export type TotalDia = { unidades: number; total: number };
+
+// Suma las ventas por día ("AAAA-MM-DD" en hora argentina), para marcar en
+// el calendario del historial qué días hubo ventas.
+export function totalesPorDia(ventas: { fecha: string; cantidad: number; precio_venta: number | string }[]) {
+  const dias: Record<string, TotalDia> = {};
+  for (const v of ventas) {
+    const dia = diaAR(v.fecha);
+    const d = (dias[dia] ??= { unidades: 0, total: 0 });
+    d.unidades += v.cantidad;
+    d.total += Number(v.precio_venta) * v.cantidad;
+  }
+  return dias;
 }

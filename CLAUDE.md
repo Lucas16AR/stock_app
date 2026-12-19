@@ -101,6 +101,11 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   los ítems proporcional a su precio (`repartirCobrado()` muestra la misma
   cuenta). En el historial (`HistorialVentas`) la conjunta es un bloque
   desplegable que se anula entera (`anularVentaConjunta`).
+- **Historial por día**: en Ventas, `CalendarioVentas` despliega un
+  calendario con los días que tuvieron ventas marcados (`totalesPorDia()`
+  de `src/lib/ventas.ts`) y lleva a `/admin/ventas?dia=AAAA-MM-DD`, que
+  muestra todas las ventas de ese día (sin el tope de 50) y su total.
+  El rango del día sale de `rangoDiaAR()`.
 - **Fechas del admin en hora argentina**: el servidor corre en UTC. Usá
   `formatFecha()` / `hoyAR()` de `src/lib/fechas.ts`, nunca
   `toLocaleDateString` sin `timeZone`. Un día elegido en un formulario
