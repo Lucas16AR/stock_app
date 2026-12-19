@@ -150,7 +150,7 @@ export default function ProductForm({
                   accion={eliminarFoto.bind(null, f.id, producto.id)}
                   etiqueta="Borrar esta foto"
                   titulo="¿Borrar esta foto?"
-                  detalle="Se borra de la gorra y de la tienda. No se puede deshacer. Lo demás que hayas cambiado en el formulario no se pierde."
+                  detalle="Se borra del producto y de la tienda. No se puede deshacer. Lo demás que hayas cambiado en el formulario no se pierde."
                   className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs text-white shadow transition active:scale-90"
                 >
                   ✕

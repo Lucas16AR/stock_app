@@ -14,14 +14,14 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const DESCRIPCION = `${SITE_TAGLINE} Catálogo de gorras vintage, selección y marcas en ${UBICACION}. Consultá por WhatsApp.`;
+const DESCRIPCION = `${SITE_TAGLINE} Catálogo de productos vintage, selección y marcas en ${UBICACION}. Consultá por WhatsApp.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${SITE_NAME} — Catálogo de gorras`,
+  title: `${SITE_NAME} — Catálogo de productos`,
   description: DESCRIPCION,
   openGraph: {
-    title: `${SITE_NAME} — Catálogo de gorras`,
+    title: `${SITE_NAME} — Catálogo de productos`,
     description: DESCRIPCION,
     type: "website",
     siteName: SITE_NAME,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Catálogo de gorras`,
+    title: `${SITE_NAME} — Catálogo de productos`,
     description: DESCRIPCION,
     images: ["/brand/logo.png"],
   },

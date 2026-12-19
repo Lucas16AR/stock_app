@@ -104,7 +104,7 @@ export default function Gallery({
         {vendida && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <span className="-rotate-12 rounded-lg border-[3px] border-accent bg-background/85 px-5 py-1 font-display text-5xl tracking-widest text-accent">
-              VENDIDA
+              VENDIDO
             </span>
           </span>
         )}

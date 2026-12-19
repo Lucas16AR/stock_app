@@ -39,7 +39,7 @@ export default function SumarCompra({
       alTerminarBien={() => setAbierto(false)}
       className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
     >
-      <h3 className="text-sm font-semibold text-foreground">Sumar una compra de esta gorra</h3>
+      <h3 className="text-sm font-semibold text-foreground">Sumar una compra de este producto</h3>
       <input type="hidden" name="producto_id" value={productoId} />
       <CamposCompra
         idPrefijo="sumar"

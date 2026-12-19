@@ -18,8 +18,8 @@ export default function PrimeraCompra({ lotes, loteInicial }: { lotes: LoteOpcio
       <fieldset className="flex flex-col gap-3 rounded-2xl p-4 ring-1 ring-border">
         <legend className="px-1 text-sm font-semibold text-foreground">Primera compra</legend>
         <p className="text-xs text-muted">
-          Las unidades son el stock inicial. Si después recomprás esta gorra, sumale otra compra desde el lote o
-          desde su edición: no crees una gorra repetida.
+          Las unidades son el stock inicial. Si después recomprás este producto, sumale otra compra desde el lote o
+          desde su edición: no crees un producto repetido.
         </p>
         <CamposCompra idPrefijo="primera" lotes={lotes} inicial={{ lote_id: loteInicial }} conRef={false} onCambio={setV} />
         <p className="text-xs text-muted">

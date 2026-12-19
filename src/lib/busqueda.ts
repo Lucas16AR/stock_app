@@ -15,7 +15,7 @@ export function coincide(texto: string, consulta: string) {
 }
 
 // Palabras que no sirven para decir si dos gorras se parecen.
-const GENERICAS = new Set(["gorra", "gorras", "cap", "caps", "de", "la", "el", "los", "las", "con", "y"]);
+const GENERICAS = new Set(["gorra", "gorras", "producto", "productos", "cap", "caps", "de", "la", "el", "los", "las", "con", "y"]);
 
 // Gorras que se parecen a lo que se está escribiendo (aviso de posible
 // duplicado al crear una gorra). Cuenta cuántas palabras del texto

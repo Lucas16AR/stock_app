@@ -105,7 +105,7 @@ export function calcularMetricas(
   const mesAnterior = listaMeses[listaMeses.length - 2];
 
   const masVendidas = [...porProducto.entries()]
-    .map(([id, t]) => ({ ...t, id, nombre: porId.get(id)?.nombre ?? "Gorra borrada", foto: porId.get(id)?.foto ?? null }))
+    .map(([id, t]) => ({ ...t, id, nombre: porId.get(id)?.nombre ?? "Producto borrado", foto: porId.get(id)?.foto ?? null }))
     .sort((a, b) => b.unidades - a.unidades || b.ingresos - a.ingresos)
     .slice(0, 5);
 

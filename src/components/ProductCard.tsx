@@ -46,7 +46,7 @@ export default function ProductCard({
         {vendida ? (
           <span className="absolute inset-0 flex items-center justify-center">
             <span className="-rotate-12 rounded-md border-2 border-accent bg-background/85 px-3 py-0.5 font-display text-2xl tracking-widest text-accent">
-              VENDIDA
+              VENDIDO
             </span>
           </span>
         ) : (

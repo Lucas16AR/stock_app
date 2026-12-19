@@ -46,7 +46,7 @@ export default function TarjetaLote({ lote: l }: { lote: LoteConCompras }) {
           </p>
           <p className="text-sm text-muted">
             <span className="whitespace-nowrap">Envío {formatARS(l.costo_envio)}</span> ·{" "}
-            <span className="whitespace-nowrap font-semibold text-foreground">{plural(resumen.unidades, "gorra")}</span>
+            <span className="whitespace-nowrap font-semibold text-foreground">{plural(resumen.unidades, "producto")}</span>
             {resumen.modelos > 0 && (
               <>
                 {" · "}
@@ -71,8 +71,8 @@ export default function TarjetaLote({ lote: l }: { lote: LoteConCompras }) {
             }
             detalle={
               resumen.compras > 0
-                ? `Tiene ${textoCompras(resumen.compras, resumen.unidades)}. Las compras quedan sin lote; las gorras y su stock no cambian.`
-                : "No tiene gorras cargadas."
+                ? `Tiene ${textoCompras(resumen.compras, resumen.unidades)}. Las compras quedan sin lote; los productos y su stock no cambian.`
+                : "No tiene productos cargados."
             }
           />
         </div>
@@ -81,7 +81,7 @@ export default function TarjetaLote({ lote: l }: { lote: LoteConCompras }) {
       {gorras.length > 0 ? (
         <Link
           href={`/admin/lotes/${l.id}`}
-          aria-label={`Ver las gorras del lote #${l.id}`}
+          aria-label={`Ver los productos del lote #${l.id}`}
           className="flex items-center gap-2"
         >
           {muestra.map((g) => (
@@ -96,9 +96,9 @@ export default function TarjetaLote({ lote: l }: { lote: LoteConCompras }) {
         </Link>
       ) : (
         <p className="text-sm text-muted">
-          Sin gorras.{" "}
+          Sin productos.{" "}
           <Link href={`/admin/lotes/${l.id}`} className="font-semibold text-accent hover:underline">
-            Cargarle gorras
+            Cargarle productos
           </Link>
         </p>
       )}

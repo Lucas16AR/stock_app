@@ -20,13 +20,13 @@ export default function Hero({ disponibles }: { disponibles: number }) {
             {UBICACION}
           </p>
           <h1 className="mt-2 font-display text-[2.5rem] leading-[0.9] sm:text-6xl">
-            Gorras únicas.
+            Productos únicos.
             <br />
-            <span className="text-paper/60">Hay una de cada una.</span>
+            <span className="text-paper/60">Hay uno de cada uno.</span>
           </h1>
           <p className="mt-3 max-w-md text-sm text-paper/70">
-            Vintage, selección y marcas. Tocá una gorra para ver todas sus fotos
-            y consultala por WhatsApp.
+            Vintage, selección y marcas. Tocá un producto para ver todas sus fotos
+            y consultalo por WhatsApp.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-2 rounded-full bg-paper/10 px-4 py-2 text-sm font-medium">

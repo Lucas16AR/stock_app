@@ -159,7 +159,7 @@ export default async function MetricasPage() {
             nota={contraMesAnterior(m.mesActual.ganancia, m.mesAnterior.ganancia)}
           />
           <Dato
-            label="Gorras vendidas"
+            label="Productos vendidos"
             valor={num.format(m.mesActual.unidades)}
             nota={contraMesAnterior(m.mesActual.unidades, m.mesAnterior.unidades)}
           />
@@ -185,7 +185,7 @@ export default async function MetricasPage() {
               <thead>
                 <tr className="text-left text-xs text-muted">
                   <th className="pb-1 font-normal">Mes</th>
-                  <th className="pb-1 text-right font-normal">Vendidas</th>
+                  <th className="pb-1 text-right font-normal">Vendidos</th>
                   <th className="pb-1 text-right font-normal">Ingresos</th>
                   <th className="pb-1 text-right font-normal">Ganancia</th>
                 </tr>
@@ -203,7 +203,7 @@ export default async function MetricasPage() {
             </table>
           </Tarjeta>
 
-          <Tarjeta titulo="Las más vendidas">
+          <Tarjeta titulo="Los más vendidos">
             {m.masVendidas.length === 0 ? (
               <Vacio>Todavía no hay ventas.</Vacio>
             ) : (
@@ -224,7 +224,7 @@ export default async function MetricasPage() {
               </ol>
             )}
             <p className="mt-4 border-t border-border pt-3 text-xs text-muted">
-              Desde el principio: {num.format(m.total.unidades)} gorras, {formatARS(m.total.ingresos)} de ingresos y{" "}
+              Desde el principio: {num.format(m.total.unidades)} productos, {formatARS(m.total.ingresos)} de ingresos y{" "}
               {formatARS(m.total.ganancia)} de ganancia.
             </p>
           </Tarjeta>
@@ -248,12 +248,12 @@ export default async function MetricasPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-muted">Una gorra con varias categorías suma en cada una.</p>
+            <p className="mt-3 text-xs text-muted">Un producto con varias categorías suma en cada una.</p>
           </Tarjeta>
         )}
         {m.sinCosto > 0 && (
           <p className="text-xs text-muted">
-            La ganancia usa el costo de cada gorra al venderse. {m.sinCosto === 1 ? "Una venta no lo tiene" : `${m.sinCosto} ventas no lo tienen`}{" "}
+            La ganancia usa el costo de cada producto al venderse. {m.sinCosto === 1 ? "Una venta no lo tiene" : `${m.sinCosto} ventas no lo tienen`}{" "}
             guardado: para {m.sinCosto === 1 ? "esa" : "esas"} se usó el costo de hoy.
           </p>
         )}
@@ -263,7 +263,7 @@ export default async function MetricasPage() {
       <div className="space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Stock</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Dato label="Gorras en stock" valor={num.format(m.stock.unidades)} nota={`${m.stock.modelos} modelos`} />
+          <Dato label="Productos en stock" valor={num.format(m.stock.unidades)} nota={`${m.stock.modelos} modelos`} />
           <Dato label="Plata invertida (al costo)" valor={formatARS(m.stock.costo)} />
           <Dato
             label="Si vendés todo"
@@ -275,7 +275,7 @@ export default async function MetricasPage() {
 
         <Tarjeta titulo="Sin movimiento hace 30 días o más">
           {m.sinMovimiento.length === 0 ? (
-            <Vacio>Todas las gorras con stock se vendieron en el último mes. 🎉</Vacio>
+            <Vacio>Todos los productos con stock se vendieron en el último mes. 🎉</Vacio>
           ) : (
             <>
               <p className="-mt-1 mb-3 text-xs text-muted">
@@ -291,7 +291,7 @@ export default async function MetricasPage() {
                     </Link>
                     <span className="text-right text-xs text-muted">
                       {p.dias === null ? "—" : `${p.dias} días`}
-                      <span className="block">{p.ultimaVenta ? "sin vender" : "nunca vendida"}</span>
+                      <span className="block">{p.ultimaVenta ? "sin vender" : "nunca vendido"}</span>
                     </span>
                   </li>
                 ))}
@@ -340,18 +340,18 @@ export default async function MetricasPage() {
         </Tarjeta>
 
         <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
-          <Tarjeta titulo="Gorras que más interesan">
+          <Tarjeta titulo="Productos que más interesan">
             {v.productos.length === 0 ? (
-              <Vacio>Todavía no hay visitas a gorras. Se empiezan a contar desde que sale esta versión.</Vacio>
+              <Vacio>Todavía no hay visitas a productos. Se empiezan a contar desde que sale esta versión.</Vacio>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-xs text-muted">
-                      <th className="pb-1 font-normal">Gorra</th>
+                      <th className="pb-1 font-normal">Producto</th>
                       <th className="pb-1 text-right font-normal">Personas</th>
                       <th className="pb-1 text-right font-normal">WhatsApp</th>
-                      <th className="pb-1 text-right font-normal">Vendidas</th>
+                      <th className="pb-1 text-right font-normal">Vendidos</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -362,7 +362,7 @@ export default async function MetricasPage() {
                           <td className="py-1.5">
                             <Link href={`/admin/productos/${p.id}`} className="flex items-center gap-2 hover:text-accent">
                               <MiniaturaProducto path={prod?.foto} className="h-8 w-8" sizes="32px" />
-                              <span className="truncate">{prod?.nombre ?? "Gorra borrada"}</span>
+                              <span className="truncate">{prod?.nombre ?? "Producto borrado"}</span>
                             </Link>
                           </td>
                           <td className="py-1.5 text-right tabular-nums">{p.personas}</td>

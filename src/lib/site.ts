@@ -3,7 +3,7 @@
 
 export const SITE_NAME = "Indy Caps";
 
-export const SITE_TAGLINE = "Gorras únicas. Hay una de cada una.";
+export const SITE_TAGLINE = "Productos únicos. Hay uno de cada uno.";
 
 export const INSTAGRAM_USER = "indycaps16";
 export const INSTAGRAM_URL = `https://instagram.com/${INSTAGRAM_USER}`;

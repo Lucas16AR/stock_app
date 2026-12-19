@@ -113,7 +113,7 @@ export default async function HomePage(props: PageProps<"/">) {
           <section aria-labelledby="ya-vendidas" className="mt-14 px-2">
             <div className="flex items-center gap-3 px-2">
               <h2 id="ya-vendidas" className="font-display text-3xl leading-none text-foreground">
-                Ya vendidas
+                Ya vendidos
               </h2>
               <span className="rounded-full bg-hover px-2.5 py-0.5 text-xs font-semibold text-muted">
                 {vendidas.length}

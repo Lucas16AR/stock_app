@@ -47,11 +47,11 @@ export async function generateMetadata(props: PageProps<"/producto/[id]">): Prom
 
   const vendida = estaVendida(producto);
   const precio = vendida ? "" : formatARS(producto.precio_venta);
-  const titulo = `${producto.nombre} — ${vendida ? "Vendida" : precio}`;
+  const titulo = `${producto.nombre} — ${vendida ? "Vendido" : precio}`;
   const descripcion =
     descripcionPublica(producto.descripcion) ??
     (vendida
-      ? `Esta ya se vendió. Mirá lo demás de ${SITE_NAME}.`
+      ? `Este ya se vendió. Mirá lo demás de ${SITE_NAME}.`
       : `${producto.cantidad === 1 ? "Pieza única a" : "A"} ${precio}. Consultá por WhatsApp — ${SITE_NAME}, ${UBICACION}.`);
   const foto = fotosOrdenadas(producto)[0]?.url;
 
@@ -130,7 +130,7 @@ export default async function ProductoPage(props: PageProps<"/producto/[id]">) {
               )}
               {vendida ? (
                 <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
-                  Vendida
+                  Vendido
                 </span>
               ) : (
                 producto.cantidad === 1 && (
@@ -148,11 +148,11 @@ export default async function ProductoPage(props: PageProps<"/producto/[id]">) {
             <div className="rounded-2xl bg-card p-4 text-sm text-muted ring-1 ring-border">
               {vendida ? (
                 <p>
-                  Esta ya encontró dueño. Escribinos y te avisamos si entra alguna parecida.
+                  Este ya encontró dueño. Escribinos y te avisamos si entra alguno parecido.
                 </p>
               ) : producto.cantidad === 1 ? (
                 <p>
-                  <span className="font-semibold text-foreground">Hay una sola.</span> Es una
+                  <span className="font-semibold text-foreground">Hay uno solo.</span> Es una
                   pieza única: cuando se vende, no vuelve.
                 </p>
               ) : (

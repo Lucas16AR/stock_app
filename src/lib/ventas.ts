@@ -23,7 +23,7 @@ export function mensajeErrorVenta(
   if (msg.includes("fecha_futura")) return "La fecha de la venta no puede ser posterior a hoy.";
   if (msg.includes("cantidad_invalida")) return "La cantidad tiene que ser 1 o más.";
   if (msg.includes("precio_invalido")) return "El precio no puede ser negativo.";
-  if (msg.includes("producto_no_encontrado")) return "Esa gorra ya no existe. Recargá la página.";
+  if (msg.includes("producto_no_encontrado")) return "Ese producto ya no existe. Recargá la página.";
   if (msg.includes("venta_no_encontrada")) return "Esa venta ya no existe (¿ya estaba anulada?). Recargá la página.";
   // La función no existe: falta aplicar la migración 005.
   if ((error?.code === "PGRST202" || error?.code === "42883") && msg.includes("conjunta")) {

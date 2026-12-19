@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { Orden } from "@/lib/catalogo";
 
 const ORDENES: { value: Orden; label: string }[] = [
-  { value: "nuevas", label: "Más nuevas" },
+  { value: "nuevas", label: "Más nuevos" },
   { value: "precio-asc", label: "Más baratas" },
   { value: "precio-desc", label: "Más caras" },
 ];

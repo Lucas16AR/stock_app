@@ -83,7 +83,7 @@ export default async function EditarLotePage(props: PageProps<"/admin/lotes/[id]
     .map((c) => ({
       id: c.id,
       producto_id: c.producto_id,
-      nombre: c.productos?.nombre ?? "Gorra borrada",
+      nombre: c.productos?.nombre ?? "Producto borrado",
       foto: primeraFoto(c.productos?.fotos_producto)?.path ?? null,
       ref: c.ref_interna,
       unidades: c.unidades,
@@ -116,10 +116,10 @@ export default async function EditarLotePage(props: PageProps<"/admin/lotes/[id]
 
       <section className="flex flex-col gap-3">
         <div>
-          <h2 className="font-display text-xl text-foreground">Gorras del lote</h2>
+          <h2 className="font-display text-xl text-foreground">Productos del lote</h2>
           {resumen.compras > 0 && (
             <p className="text-sm text-muted">
-              <span className="font-semibold text-foreground">{plural(resumen.unidades, "gorra comprada", "gorras compradas")}</span>
+              <span className="font-semibold text-foreground">{plural(resumen.unidades, "producto comprado", "productos comprados")}</span>
               {" · "}
               {plural(resumen.modelos, "modelo")}
               {" · "}
@@ -148,7 +148,7 @@ export default async function EditarLotePage(props: PageProps<"/admin/lotes/[id]
           </p>
         )}
         <CargarGorras key={elegidaInicial ?? "lote"} lote={opcion} gorras={gorras} elegidaInicial={elegidaInicial} />
-        <ListaCompras compras={filas} modo="lote" vacio="Este lote todavía no tiene gorras. Cargalas con el botón de arriba." />
+        <ListaCompras compras={filas} modo="lote" vacio="Este lote todavía no tiene productos. Cargalos con el botón de arriba." />
       </section>
     </div>
   );
