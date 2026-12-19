@@ -1,39 +1,75 @@
 import { createClient } from "@/lib/supabase/server";
-import { hoyAR, inicioMesAR, nombreMesAR } from "@/lib/fechas";
-import CalculadoraSeparar, { type Atajo } from "@/components/admin/CalculadoraSeparar";
+import { diaAR, hoyAR, inicioMesAR, nombreMesAR, sumarDias } from "@/lib/fechas";
+import type { VentaParaSeparar } from "@/lib/separar";
+import CalculadoraSeparar, { type Periodo } from "@/components/admin/CalculadoraSeparar";
 
 export const revalidate = 0;
 
-type VentaSuma = { cantidad: number; precio_venta: number; fecha: string };
+type VentaFila = {
+  id: number;
+  cantidad: number;
+  precio_venta: number;
+  costo_unitario: number | null;
+  fecha: string;
+  productos: {
+    nombre: string;
+    precio_compra: number | null;
+    costo_envio_unitario: number | null;
+    costo_extra: number | null;
+  } | null;
+};
 
 // Calculadora para separar la plata de las ventas (recompra, facultad,
-// reinversión y personal). Los atajos suman lo vendido hoy y en el mes.
+// reinversión y personal). Puede separar un monto escrito a mano (con el
+// 57% fijo) o las ventas registradas, con el costo real de cada producto.
+// Trae las ventas de este mes y del anterior.
 export default async function SepararPage() {
   const supabase = await createClient();
-  const inicioHoy = `${hoyAR()}T00:00:00-03:00`;
+  const hoy = hoyAR();
+  const mesActual = hoy.slice(0, 7);
+  const mesPasado = sumarDias(`${mesActual}-01`, -1).slice(0, 7);
   const { data } = await supabase
     .from("ventas")
-    .select("cantidad, precio_venta, fecha")
-    .gte("fecha", inicioMesAR())
-    .returns<VentaSuma[]>();
+    .select("id, cantidad, precio_venta, costo_unitario, fecha, productos(nombre, precio_compra, costo_envio_unitario, costo_extra)")
+    .gte("fecha", inicioMesAR(new Date(`${mesPasado}-15T12:00:00Z`)))
+    .order("fecha", { ascending: false })
+    .returns<VentaFila[]>();
 
-  const ventas = data ?? [];
-  const suma = (vs: VentaSuma[]) => vs.reduce((s, v) => s + v.cantidad * Number(v.precio_venta), 0);
-  const delMes = suma(ventas);
-  const deHoy = suma(ventas.filter((v) => new Date(v.fecha) >= new Date(inicioHoy)));
+  const ventas: VentaParaSeparar[] = (data ?? []).map((v) => {
+    const p = v.productos;
+    const costoHoy = Number(p?.precio_compra ?? 0) + Number(p?.costo_envio_unitario ?? 0) + Number(p?.costo_extra ?? 0);
+    const unitario = v.costo_unitario !== null ? Number(v.costo_unitario) : costoHoy;
+    return {
+      id: v.id,
+      nombre: p?.nombre ?? "Producto borrado",
+      dia: diaAR(v.fecha),
+      cantidad: v.cantidad,
+      cobrado: Number(v.precio_venta) * v.cantidad,
+      costo: unitario * v.cantidad,
+      costoEstimado: v.costo_unitario === null,
+    };
+  });
 
-  const atajos: Atajo[] = [];
-  if (deHoy > 0) atajos.push({ label: "Vendido hoy", monto: deHoy, nota: "Suma de las ventas registradas hoy" });
-  if (delMes > 0)
-    atajos.push({ label: `Vendido en ${nombreMesAR()}`, monto: delMes, nota: "Suma de las ventas registradas este mes" });
+  const ayer = sumarDias(hoy, -1);
+  const periodos: Periodo[] = [
+    { clave: "hoy", label: "Hoy", desde: hoy, hasta: hoy },
+    { clave: "ayer", label: "Ayer", desde: ayer, hasta: ayer },
+    { clave: "mes", label: `En ${nombreMesAR()}`, desde: `${mesActual}-01`, hasta: hoy },
+    {
+      clave: "mes-pasado",
+      label: `En ${nombreMesAR(new Date(`${mesPasado}-15T12:00:00Z`))}`,
+      desde: `${mesPasado}-01`,
+      hasta: sumarDias(`${mesActual}-01`, -1),
+    },
+  ];
 
   return (
     <div>
       <h1 className="font-display text-3xl text-foreground">Separar plata</h1>
       <p className="mb-5 mt-1 text-sm text-muted">
-        Escribí lo que cobraste y te digo cuánto va a cada lado.
+        Elegí las ventas (o escribí lo que cobraste) y te digo cuánto va a cada lado.
       </p>
-      <CalculadoraSeparar atajos={atajos} />
+      <CalculadoraSeparar ventas={ventas} periodos={periodos} />
     </div>
   );
 }

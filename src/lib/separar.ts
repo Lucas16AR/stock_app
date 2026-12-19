@@ -26,3 +26,53 @@ export function separarPlata(monto: number): (Parte & { monto: number })[] {
   partes[0].monto += resto;
   return partes;
 }
+
+// --- Separar según el costo real de lo vendido ---
+// El 57% de recompra es un promedio: hay productos que cuestan más (ej. las
+// lonas, ~70% de lo que se cobran) y otros menos. Acá la recompra es lo que
+// costó de verdad cada producto vendido (ventas.costo_unitario) y lo que
+// queda, la ganancia, se reparte entre las otras tres partes manteniendo
+// la misma proporción entre ellas (21 : 15 : 7).
+
+export type VentaParaSeparar = {
+  id: number;
+  nombre: string;
+  dia: string; // "AAAA-MM-DD" en hora argentina
+  cantidad: number;
+  cobrado: number; // precio_venta × cantidad
+  costo: number; // costo_unitario × cantidad (o el costo de hoy si no lo tiene)
+  costoEstimado: boolean; // true si la venta no tenía el costo guardado
+};
+
+export type ParteMonto = Parte & { monto: number; porcentajeReal: number };
+
+const RECOMPRA_FIJA = REPARTO[0].porcentaje;
+
+// Qué parte de lo cobrado es costo (0 a 100+). Para marcar los productos
+// que se comen más que el 57%.
+export function porcentajeCosto(cobrado: number, costo: number) {
+  return cobrado > 0 ? (costo / cobrado) * 100 : 0;
+}
+
+export function costoMayorAlFijo(cobrado: number, costo: number) {
+  return porcentajeCosto(cobrado, costo) > RECOMPRA_FIJA;
+}
+
+// Reparte lo cobrado con la recompra igual al costo real. Si se vendió por
+// debajo del costo, todo va a recompra y el resto queda en 0. Pesos enteros;
+// lo que sobra al redondear la ganancia va a reinversión.
+export function separarSegunCosto(cobrado: number, costo: number): ParteMonto[] {
+  const total = Math.max(0, Math.round(Number.isFinite(cobrado) ? cobrado : 0));
+  const recompra = Math.min(total, Math.max(0, Math.round(Number.isFinite(costo) ? costo : 0)));
+  const ganancia = total - recompra;
+  const resto = REPARTO.slice(1);
+  const pesoResto = resto.reduce((s, p) => s + p.porcentaje, 0);
+  const montos = [recompra, ...resto.map((p) => Math.floor((ganancia * p.porcentaje) / pesoResto))];
+  const sobra = total - montos.reduce((s, m) => s + m, 0);
+  montos[REPARTO.findIndex((p) => p.clave === "reinversion")] += sobra;
+  return REPARTO.map((p, i) => ({
+    ...p,
+    monto: montos[i],
+    porcentajeReal: total > 0 ? (montos[i] / total) * 100 : 0,
+  }));
+}
