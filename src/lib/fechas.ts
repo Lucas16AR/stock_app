@@ -55,3 +55,27 @@ export function esDiaValido(dia: string) {
   const d = new Date(`${dia}T12:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dia;
 }
+
+// Inicio y fin (exclusivo) de un día "AAAA-MM-DD" en Argentina, para
+// filtrar por fecha (ej. el historial de ventas de un día).
+export function rangoDiaAR(dia: string) {
+  return { desde: `${dia}T00:00:00-03:00`, hasta: `${sumarDias(dia, 1)}T00:00:00-03:00` };
+}
+
+// Suma (o resta) días a un "AAAA-MM-DD".
+export function sumarDias(dia: string, dias: number) {
+  const d = new Date(`${dia}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+// "jueves 18 de diciembre" de un "AAAA-MM-DD" (con el año si no es el actual).
+export function formatDiaLargo(dia: string, hoy = hoyAR()) {
+  return new Date(`${dia}T12:00:00Z`).toLocaleDateString("es-AR", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(dia.slice(0, 4) !== hoy.slice(0, 4) ? { year: "numeric" } : {}),
+  });
+}

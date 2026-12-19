@@ -31,7 +31,13 @@ const GRILLA =
 // compu. Cada venta se puede anular (vuelve al stock). Una venta de varios
 // productos es un bloque que se despliega para ver cada ítem, y se anula
 // entera.
-export default function HistorialVentas({ entradas }: { entradas: EntradaVenta[] }) {
+export default function HistorialVentas({
+  entradas,
+  vacio = "Todavía no hay ventas registradas.",
+}: {
+  entradas: EntradaVenta[];
+  vacio?: string;
+}) {
   return (
     <div className="overflow-hidden rounded-2xl ring-1 ring-border">
       <div className={`hidden bg-card px-4 py-2 text-sm text-muted ${GRILLA}`}>
@@ -49,7 +55,7 @@ export default function HistorialVentas({ entradas }: { entradas: EntradaVenta[]
         )}
       </ul>
       {entradas.length === 0 && (
-        <p className="bg-card px-4 py-8 text-center text-sm text-muted">Todavía no hay ventas registradas.</p>
+        <p className="bg-card px-4 py-8 text-center text-sm text-muted">{vacio}</p>
       )}
     </div>
   );
