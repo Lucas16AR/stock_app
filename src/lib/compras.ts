@@ -19,7 +19,7 @@ export function mensajeErrorCompra(
   }
   if (msg.includes("unidades_invalidas")) return "Las unidades tienen que ser 1 o más.";
   if (msg.includes("precio_invalido")) return "Los precios no pueden ser negativos.";
-  if (msg.includes("producto_no_encontrado")) return "Esa gorra ya no existe. Recargá la página.";
+  if (msg.includes("producto_no_encontrado")) return "Ese producto ya no existe. Recargá la página.";
   if (msg.includes("lote_no_encontrado")) return "Ese lote ya no existe. Recargá la página.";
   if (msg.includes("compra_no_encontrada")) return "Esa compra ya no existe (¿ya estaba anulada?). Recargá la página.";
   // La función no existe: falta aplicar la migración 006.
@@ -76,5 +76,5 @@ export function resumenCompras(compras: { producto_id: number; unidades: number;
 
 // "49 compras (50 gorras)" o "1 compra (2 gorras)".
 export function textoCompras(compras: number, unidades: number) {
-  return `${plural(compras, "compra")} (${plural(unidades, "gorra")})`;
+  return `${plural(compras, "compra")} (${plural(unidades, "producto")})`;
 }

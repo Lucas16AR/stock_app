@@ -32,12 +32,12 @@ export type FilaProducto = {
 };
 
 const FILTROS = [
-  { id: "todas", etiqueta: "Todas", cumple: () => true },
-  { id: "publicadas", etiqueta: "Publicadas", cumple: (p: FilaProducto) => p.visible_publico },
-  { id: "ocultas", etiqueta: "Ocultas", cumple: (p: FilaProducto) => !p.visible_publico },
+  { id: "todas", etiqueta: "Todos", cumple: () => true },
+  { id: "publicadas", etiqueta: "Publicados", cumple: (p: FilaProducto) => p.visible_publico },
+  { id: "ocultas", etiqueta: "Ocultos", cumple: (p: FilaProducto) => !p.visible_publico },
   { id: "sin-precio", etiqueta: "Sin precio", cumple: (p: FilaProducto) => !(p.precio_venta > 0) },
   { id: "en-stock", etiqueta: "En stock", cumple: (p: FilaProducto) => p.cantidad > 0 },
-  { id: "vendidas", etiqueta: "Vendidas", cumple: (p: FilaProducto) => p.cantidad === 0 },
+  { id: "vendidas", etiqueta: "Vendidos", cumple: (p: FilaProducto) => p.cantidad === 0 },
   { id: "sin-lote", etiqueta: "Sin lote", cumple: (p: FilaProducto) => p.lote_id === null },
 ] as const;
 
@@ -70,7 +70,7 @@ const COLUMNAS = [
     valor: (p: FilaProducto) => (p.categorias.length ? [...p.categorias].sort(compararTexto).join(", ") : null),
   },
   // Ascendente = publicadas primero (lo que se espera del primer clic).
-  { id: "visible", etiqueta: "Visible", asc: "publicadas primero", desc: "ocultas primero", valor: (p: FilaProducto) => (p.visible_publico ? 0 : 1) },
+  { id: "visible", etiqueta: "Visible", asc: "publicados primero", desc: "ocultos primero", valor: (p: FilaProducto) => (p.visible_publico ? 0 : 1) },
 ] as const;
 
 type IdColumna = (typeof COLUMNAS)[number]["id"];
@@ -143,7 +143,7 @@ export default function ListaProductos({ productos }: { productos: FilaProducto[
             }}
             className="rounded-lg border border-input-border bg-background px-2 py-1 text-xs text-foreground"
           >
-            <option value="">Más nuevas</option>
+            <option value="">Más nuevos</option>
             {COLUMNAS.flatMap((c) =>
               (["asc", "desc"] as const).map((d) => (
                 <option key={`${c.id}:${d}`} value={`${c.id}:${d}`}>
@@ -179,7 +179,7 @@ export default function ListaProductos({ productos }: { productos: FilaProducto[
               "Todavía no cargaste productos."
             ) : (
               <>
-                Ninguna gorra coincide.{" "}
+                Ningún producto coincide.{" "}
                 <button
                   type="button"
                   className="font-semibold text-accent underline-offset-2 hover:underline"
@@ -251,7 +251,7 @@ function FilaListaProducto({ p }: { p: FilaProducto }) {
           <span className={vendida ? "text-muted" : "text-foreground"}>
             <span className="md:hidden">Stock </span>
             {p.cantidad}
-            {vendida && <span className="ml-1 text-xs uppercase tracking-wide text-accent">Vendida</span>}
+            {vendida && <span className="ml-1 text-xs uppercase tracking-wide text-accent">Vendido</span>}
           </span>
           <span className={sinPrecio ? "text-xs font-semibold text-accent" : "text-accent"}>
             {sinPrecio ? "Sin precio" : formatARS(p.precio_venta)}

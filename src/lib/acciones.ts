@@ -48,4 +48,4 @@ export function motivoNoBorrarProducto(ventas?: number) {
 
 // Una gorra con precio de venta 0 no se publica (se vería "$ 0" en la
 // tienda). Lo usan el interruptor del listado y las acciones.
-export const MENSAJE_SIN_PRECIO = "Cargale un precio de venta antes de publicarla.";
+export const MENSAJE_SIN_PRECIO = "Cargale un precio de venta antes de publicarlo.";

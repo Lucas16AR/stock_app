@@ -11,7 +11,7 @@ export type Parte = {
 };
 
 export const REPARTO: Parte[] = [
-  { clave: "recompra", nombre: "Recompra", porcentaje: 57, detalle: "Lo que costó la gorra: para volver a comprarla." },
+  { clave: "recompra", nombre: "Recompra", porcentaje: 57, detalle: "Lo que costó el producto: para volver a comprarlo." },
   { clave: "facultad", nombre: "Facultad", porcentaje: 21, detalle: "Para la cuota de la facultad." },
   { clave: "reinversion", nombre: "Reinversión", porcentaje: 15, detalle: "Extra para comprar más mercadería." },
   { clave: "personal", nombre: "Para vos", porcentaje: 7, detalle: "Tu parte, para gastar en lo que quieras." },

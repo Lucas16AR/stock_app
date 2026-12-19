@@ -67,7 +67,7 @@ export default function CargarGorras({
     return (
       <div>
         <button type="button" onClick={() => setAbierto(true)} className={`${btnPrimario} text-sm`}>
-          + Cargar gorras
+          + Cargar productos
         </button>
       </div>
     );
@@ -76,10 +76,10 @@ export default function CargarGorras({
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-foreground">Cargar gorras al lote #{lote.id}</h3>
+        <h3 className="text-sm font-semibold text-foreground">Cargar productos al lote #{lote.id}</h3>
         <div className="flex flex-wrap gap-2">
           <Link href={`/admin/productos/nuevo?lote=${lote.id}`} className={btnSecundario}>
-            + Gorra nueva
+            + Producto nuevo
           </Link>
           <button type="button" onClick={cerrar} className={btnSecundario}>
             Cerrar
@@ -101,7 +101,7 @@ export default function CargarGorras({
               <p className="truncate font-semibold text-foreground">{elegida.nombre}</p>
               {elegida.ref_interna && <p className="truncate text-sm text-muted">{elegida.ref_interna}</p>}
               <p className="text-sm text-muted">
-                {elegida.stock === 0 ? "Vendida" : `Stock ${elegida.stock}`} · costo hoy{" "}
+                {elegida.stock === 0 ? "Vendido" : `Stock ${elegida.stock}`} · costo hoy{" "}
                 {formatARS(elegida.precio_compra + elegida.costo_extra)} + envío
               </p>
             </div>
@@ -126,18 +126,18 @@ export default function CargarGorras({
       ) : (
         <>
           <p className="text-sm text-muted">
-            <span className="font-semibold text-foreground">Ya la tengo:</span> elegí la gorra y cargale las unidades
-            de este lote. Si no está, usá «Gorra nueva».
+            <span className="font-semibold text-foreground">Ya lo tengo:</span> elegí el producto y cargale las unidades
+            de este lote. Si no está, usá «Producto nuevo».
           </p>
           <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Nombre, categoría o referencia…" />
           <p className="text-xs text-muted" aria-live="polite">
-            {busqueda ? `${visibles.length} de ${gorras.length}` : `${gorras.length} gorras (también las vendidas)`}
+            {busqueda ? `${visibles.length} de ${gorras.length}` : `${gorras.length} productos (también los vendidos)`}
           </p>
           {visibles.length === 0 ? (
             <p className="py-4 text-center text-sm text-muted">
-              Ninguna gorra coincide.{" "}
+              Ningún producto coincide.{" "}
               <Link href={`/admin/productos/nuevo?lote=${lote.id}`} className="font-semibold text-accent hover:underline">
-                Crear una gorra nueva
+                Crear un producto nuevo
               </Link>
             </p>
           ) : (
@@ -159,7 +159,7 @@ export default function CargarGorras({
                     <span className="flex flex-col gap-0.5 p-2">
                       <span className="truncate text-sm font-semibold text-foreground">{g.nombre}</span>
                       <span className="truncate text-xs text-muted">{g.ref_interna || " "}</span>
-                      <span className="text-xs text-muted">{g.stock === 0 ? "Vendida" : `Stock ${g.stock}`}</span>
+                      <span className="text-xs text-muted">{g.stock === 0 ? "Vendido" : `Stock ${g.stock}`}</span>
                     </span>
                   </button>
                 </li>

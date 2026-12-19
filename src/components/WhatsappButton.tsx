@@ -29,7 +29,7 @@ export default function WhatsappButton({
       }`}
     >
       <WhatsappIcon className={`h-5 w-5 ${vendida ? "text-whatsapp" : ""}`} />
-      {vendida ? "Preguntar por una parecida" : "Consultar por WhatsApp"}
+      {vendida ? "Preguntar por uno parecido" : "Consultar por WhatsApp"}
     </a>
   );
 }

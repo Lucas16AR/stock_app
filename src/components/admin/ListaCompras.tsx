@@ -106,7 +106,7 @@ function Fila({ c, modo }: { c: FilaCompra; modo: "lote" | "producto" }) {
               <>
                 {" · "}
                 {c.stock === 0 ? (
-                  <span className="font-semibold uppercase tracking-wide text-accent">Vendida</span>
+                  <span className="font-semibold uppercase tracking-wide text-accent">Vendido</span>
                 ) : (
                   <span className="whitespace-nowrap">Stock {c.stock}</span>
                 )}
@@ -129,10 +129,10 @@ function Fila({ c, modo }: { c: FilaCompra; modo: "lote" | "producto" }) {
             accion={anularCompra.bind(null, c.id)}
             etiqueta={`Anular la compra ${cuando} de ${quien}`}
             titulo={`¿Anular la compra ${cuando} de ${quien}?`}
-            detalle={`Se borra la compra y se ${c.unidades === 1 ? "descuenta 1 unidad" : `descuentan ${c.unidades} unidades`} del stock (queda en ${queda}). El costo promedio de la gorra se recalcula${c.lote ? " y el envío del lote se reparte de nuevo" : ""}.`}
+            detalle={`Se borra la compra y se ${c.unidades === 1 ? "descuenta 1 unidad" : `descuentan ${c.unidades} unidades`} del stock (queda en ${queda}). El costo promedio del producto se recalcula${c.lote ? " y el envío del lote se reparte de nuevo" : ""}.`}
             bloqueo={
               queda < 0
-                ? `Ya se vendieron unidades de esta gorra: tiene ${plural(c.stock, "unidad", "unidades")} en stock y la compra es de ${c.unidades}. Si la cargaste mal, corregí las unidades con el lápiz.`
+                ? `Ya se vendieron unidades de este producto: tiene ${plural(c.stock, "unidad", "unidades")} en stock y la compra es de ${c.unidades}. Si la cargaste mal, corregí las unidades con el lápiz.`
                 : undefined
             }
             tituloBloqueo="No se puede anular esta compra"

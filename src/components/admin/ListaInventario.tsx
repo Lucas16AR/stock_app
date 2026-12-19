@@ -59,7 +59,7 @@ export default function ListaInventario({ productos }: { productos: FilaInventar
         </ul>
         {visibles.length === 0 && (
           <div className="bg-card px-4 py-8 text-center text-sm text-muted">
-            {productos.length === 0 ? "No hay productos cargados." : "Ninguna gorra coincide con la búsqueda."}
+            {productos.length === 0 ? "No hay productos cargados." : "Ningún producto coincide con la búsqueda."}
           </div>
         )}
       </div>
@@ -125,7 +125,7 @@ function Stock({ cantidad, vendida }: { cantidad: number; vendida: boolean }) {
   if (vendida) {
     return (
       <span className="rounded-full border border-accent px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent">
-        Vendida
+        Vendido
       </span>
     );
   }

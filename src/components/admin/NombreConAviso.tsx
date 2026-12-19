@@ -64,7 +64,7 @@ export default function NombreConAviso({ existentes, lote }: { existentes: Gorra
       {coinciden.length > 0 && (
         <div role="status" className="flex flex-col gap-2 rounded-2xl bg-card p-3 ring-1 ring-accent/60">
           <p className="text-sm text-foreground">
-            <span className="font-semibold">¿Es alguna de estas?</span> Sumale una compra en vez de crear otra.
+            <span className="font-semibold">¿Es alguno de estos?</span> Sumale una compra en vez de crear otra.
           </p>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {coinciden.map((g) => (
@@ -78,7 +78,7 @@ export default function NombreConAviso({ existentes, lote }: { existentes: Gorra
                     <span className="block truncate text-sm font-semibold text-foreground">{g.nombre}</span>
                     <span className="block truncate text-xs text-muted">
                       {g.ref_interna ? `${g.ref_interna} · ` : ""}
-                      {g.stock === 0 ? "Vendida" : `Stock ${g.stock}`}
+                      {g.stock === 0 ? "Vendido" : `Stock ${g.stock}`}
                     </span>
                   </span>
                   <span className="shrink-0 text-xs font-semibold text-accent">Sumar compra →</span>

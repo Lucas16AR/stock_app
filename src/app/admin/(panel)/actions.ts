@@ -163,7 +163,7 @@ function revalidarCompras(productoId: number, loteIds: (number | null)[]) {
 
 export async function registrarCompra(formData: FormData): Promise<Resultado> {
   const producto_id = Number(formData.get("producto_id"));
-  if (!Number.isInteger(producto_id) || producto_id <= 0) return fallo("Elegí la gorra.");
+  if (!Number.isInteger(producto_id) || producto_id <= 0) return fallo("Elegí el producto.");
   const { datos, error: errorDatos } = leerCompra(formData);
   if (!datos) return fallo(errorDatos ?? "Revisá los datos de la compra.");
 
@@ -181,9 +181,9 @@ export async function registrarCompra(formData: FormData): Promise<Resultado> {
 
   const { data: producto } = await supabase.from("productos").select("nombre, cantidad").eq("id", producto_id).maybeSingle();
   revalidarCompras(producto_id, [datos.lote_id]);
-  const quien = producto ? `«${producto.nombre}»` : "La gorra";
+  const quien = producto ? `«${producto.nombre}»` : "El producto";
   return exito(
-    `${datos.unidades > 1 ? `${datos.unidades} × ` : ""}${quien} cargada${datos.lote_id ? ` al lote #${datos.lote_id}` : ""}${
+    `${datos.unidades > 1 ? `${datos.unidades} × ` : ""}${quien} cargado${datos.lote_id ? ` al lote #${datos.lote_id}` : ""}${
       producto ? ` · stock ${producto.cantidad}` : ""
     }`
   );
@@ -233,7 +233,7 @@ export async function anularCompra(compraId: number): Promise<Resultado> {
   const { error } = await supabase.rpc("anular_compra", { p_compra_id: compraId });
   if (error) return fallo(mensajeErrorCompra(error, "anular la compra"));
   revalidarCompras(compra.producto_id, [compra.lote_id]);
-  const nombre = compra.productos?.nombre ? `«${compra.productos.nombre}»` : "la gorra";
+  const nombre = compra.productos?.nombre ? `«${compra.productos.nombre}»` : "el producto";
   return exito(`Compra anulada · ${compra.unidades > 1 ? `${compra.unidades} unidades menos` : "una unidad menos"} de ${nombre}`);
 }
 
@@ -318,7 +318,7 @@ export async function crearProducto(formData: FormData): Promise<Resultado> {
   const campos = leerProducto(formData);
   const categoriaIds = formData.getAll("categorias").map(Number);
   if (!campos.nombre) return fallo("El producto necesita un nombre.");
-  if (campos.visible_publico && !(campos.precio_venta > 0)) return fallo(`${MENSAJE_SIN_PRECIO} O dejala oculta.`);
+  if (campos.visible_publico && !(campos.precio_venta > 0)) return fallo(`${MENSAJE_SIN_PRECIO} O dejalo oculto.`);
   const { datos: compra, error: errorCompra } = leerCompra(formData);
   if (!compra) return fallo(`Primera compra: ${errorCompra ?? "revisá los datos."}`);
   const volverAlLote = Number(formData.get("volver_al_lote")) || null;
@@ -367,7 +367,7 @@ export async function actualizarProducto(id: number, formData: FormData): Promis
   const campos = leerProducto(formData);
   const categoriaIds = formData.getAll("categorias").map(Number);
   if (!campos.nombre) return fallo("El producto necesita un nombre.");
-  if (campos.visible_publico && !(campos.precio_venta > 0)) return fallo(`${MENSAJE_SIN_PRECIO} O dejala oculta.`);
+  if (campos.visible_publico && !(campos.precio_venta > 0)) return fallo(`${MENSAJE_SIN_PRECIO} O dejalo oculto.`);
 
   const { data, error } = await supabase.from("productos").update(campos).eq("id", id).select("id");
   if (error) return fallo(mensajeError(error, "guardar el producto"));
@@ -403,19 +403,19 @@ export async function cambiarVisible(id: number, visible: boolean): Promise<Resu
   let consulta = supabase.from("productos").update({ visible_publico: visible }).eq("id", id);
   if (visible) consulta = consulta.gt("precio_venta", 0);
   const { data, error } = await consulta.select("id");
-  if (error) return fallo(mensajeError(error, visible ? "publicar la gorra" : "ocultar la gorra"));
+  if (error) return fallo(mensajeError(error, visible ? "publicar el producto" : "ocultar el producto"));
 
   if (!data?.length) {
     // No se actualizó nada: o no existe, o (al publicar) no tiene precio.
     const { data: existe } = await supabase.from("productos").select("id").eq("id", id).maybeSingle();
-    return fallo(existe ? MENSAJE_SIN_PRECIO : "Esa gorra ya no existe. Recargá la página.");
+    return fallo(existe ? MENSAJE_SIN_PRECIO : "Ese producto ya no existe. Recargá la página.");
   }
 
   revalidatePath("/");
   revalidatePath(`/producto/${id}`);
   revalidatePath("/admin/productos");
   revalidatePath(`/admin/productos/${id}`);
-  return exito(visible ? "Publicada en la tienda" : "Oculta de la tienda");
+  return exito(visible ? "Publicado en la tienda" : "Oculto de la tienda");
 }
 
 export async function eliminarProducto(id: number): Promise<Resultado> {
@@ -548,7 +548,7 @@ export async function registrarVenta(formData: FormData): Promise<Resultado> {
     return exito(`Venta registrada: ${plural(unidades, "producto")} por ${formatARS(cobrado)}${cuando}`);
   }
   const { data: producto } = await supabase.from("productos").select("nombre").eq("id", items[0].producto_id).maybeSingle();
-  const quien = producto?.nombre ?? "la gorra";
+  const quien = producto?.nombre ?? "el producto";
   const cantidad = items[0].cantidad;
   return exito(`Venta registrada: ${cantidad > 1 ? `${cantidad} × ` : ""}${quien}${cuando}`);
 }
@@ -569,7 +569,7 @@ export async function anularVenta(ventaId: number): Promise<Resultado> {
   if (error) return fallo(mensajeErrorVenta(error, "anular la venta"));
 
   revalidarVentas(venta.producto_id);
-  const nombre = venta.productos?.nombre ?? "La gorra";
+  const nombre = venta.productos?.nombre ?? "El producto";
   return exito(`Venta anulada · ${nombre} volvió al stock${venta.cantidad > 1 ? ` (+${venta.cantidad})` : ""}`);
 }
 

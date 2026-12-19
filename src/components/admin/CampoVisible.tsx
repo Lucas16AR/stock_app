@@ -16,7 +16,7 @@ export default function CampoVisible({ inicial }: { inicial: boolean }) {
         {activo ? (
           <span className="font-semibold text-foreground">Visible en la tienda</span>
         ) : (
-          "Oculta: no se ve en la tienda"
+          "Oculto: no se ve en la tienda"
         )}
       </label>
       {activo && <input type="hidden" name="visible_publico" value="on" />}

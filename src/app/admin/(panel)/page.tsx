@@ -51,7 +51,7 @@ export default async function DashboardPage() {
       </div>
       {sinCosto > 0 && (
         <p className="mt-3 text-xs text-muted">
-          La ganancia usa el costo de cada gorra al venderse. {sinCosto === 1 ? "Una venta no lo tiene" : `${sinCosto} ventas no lo tienen`} guardado: para
+          La ganancia usa el costo de cada producto al venderse. {sinCosto === 1 ? "Una venta no lo tiene" : `${sinCosto} ventas no lo tienen`} guardado: para
           {sinCosto === 1 ? " esa" : " esas"} se usó el costo de hoy.
         </p>
       )}

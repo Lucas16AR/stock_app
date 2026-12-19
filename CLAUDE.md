@@ -18,8 +18,8 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   Solo muestran productos con `visible_publico = true` (impuesto también
   por RLS, no solo por el query); los de `cantidad = 0` (vendidas) **nunca
   muestran precio**: en la home van aparte, abajo de todo, en la sección
-  "Ya vendidas" con `SoldCard` (tarjeta chica, en blanco y negro), y en
-  su página solo con el cartel "Vendida".
+  "Ya vendidos" con `SoldCard` (tarjeta chica, en blanco y negro), y en
+  su página solo con el cartel "Vendido".
 - `src/app/admin/login/`: login (fuera del route group protegido).
 - `src/app/admin/(panel)/`: todo lo protegido (dashboard, productos, lotes,
   ventas, categorías, inventario) comparte `layout.tsx` con la nav. Las
@@ -44,6 +44,10 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
 ## Convenciones
 
 - Todo el texto de la UI está en español (es el público del showroom).
+  La tienda ya no vende solo gorras: en la UI se dice **producto/s**
+  (en masculino: "vendido", "publicado", "Ningún producto…"), nunca
+  "gorra/s". Los nombres internos del código (`CargarGorras`,
+  `GorraVendible`, etc.) quedaron como estaban.
 - Los nombres de tablas/columnas en la base están en español
   (`productos`, `cantidad`, `precio_compra`, etc.) — mantené esa
   convención si agregás columnas.

@@ -88,7 +88,7 @@ export default async function EditarProductoPage(props: PageProps<"/admin/produc
         ) : (
           <span
             aria-disabled="true"
-            title="Está oculta: el interruptor «Visible en la tienda» está apagado"
+            title="Está oculto: el interruptor «Visible en la tienda» está apagado"
             className={`${btnSecundario} cursor-not-allowed opacity-60 active:scale-100`}
           >
             <EyeIcon className="h-4 w-4" />
@@ -107,7 +107,7 @@ export default async function EditarProductoPage(props: PageProps<"/admin/produc
 
       <section id="compras" className="mt-8 flex max-w-2xl scroll-mt-20 flex-col gap-3">
         <div>
-          <h2 className="font-display text-xl text-foreground">Compras de esta gorra</h2>
+          <h2 className="font-display text-xl text-foreground">Compras de este producto</h2>
           <p className="text-sm text-muted">
             El stock y el costo promedio salen de acá. Una recompra se suma como compra nueva.
           </p>
@@ -122,7 +122,7 @@ export default async function EditarProductoPage(props: PageProps<"/admin/produc
             ref: producto.ref_interna,
           }}
         />
-        <ListaCompras compras={compras} modo="producto" vacio="Esta gorra no tiene compras cargadas." />
+        <ListaCompras compras={compras} modo="producto" vacio="Este producto no tiene compras cargadas." />
       </section>
     </div>
   );

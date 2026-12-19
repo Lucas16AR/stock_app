@@ -44,7 +44,7 @@ export default async function CategoriasPage() {
               className="flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-2 ring-1 ring-border"
             >
               <span className="text-foreground">
-                {c.nombre} <span className="text-sm text-muted">· {plural(gorras, "gorra")}</span>
+                {c.nombre} <span className="text-sm text-muted">· {plural(gorras, "producto")}</span>
               </span>
               <BotonBorrar
                 accion={eliminarCategoria.bind(null, c.id)}
@@ -52,8 +52,8 @@ export default async function CategoriasPage() {
                 titulo={`¿Borrar la categoría «${c.nombre}»?`}
                 detalle={
                   gorras > 0
-                    ? `${plural(gorras, "gorra tiene", "gorras tienen")} esta categoría; se la vas a sacar. Las gorras no se borran.`
-                    : "Ninguna gorra tiene esta categoría."
+                    ? `${plural(gorras, "producto tiene", "productos tienen")} esta categoría; se la vas a sacar. Los productos no se borran.`
+                    : "Ningún producto tiene esta categoría."
                 }
               />
             </div>

@@ -14,7 +14,7 @@ export default function SoldCard({ producto }: { producto: ProductoPublico }) {
     <Link
       href={`/producto/${producto.id}`}
       className="group flex flex-col gap-1.5"
-      aria-label={`${producto.nombre} (vendida)`}
+      aria-label={`${producto.nombre} (vendido)`}
     >
       <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-hover ring-1 ring-border transition group-hover:ring-accent">
         {foto ? (
@@ -29,7 +29,7 @@ export default function SoldCard({ producto }: { producto: ProductoPublico }) {
           <div className="flex h-full items-center justify-center text-xs text-muted">Sin foto</div>
         )}
         <span className="absolute bottom-1.5 left-1.5 rounded-full bg-ink/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-paper backdrop-blur-sm">
-          Vendida
+          Vendido
         </span>
       </div>
       <h3 className="truncate px-0.5 font-display text-base leading-none text-muted transition group-hover:text-foreground">

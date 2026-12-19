@@ -63,10 +63,10 @@ export default function HistorialVentas({
 
 function FilaHistorial({ v }: { v: FilaVenta }) {
   const quien = `«${v.nombre}»${v.ref_interna ? ` (${v.ref_interna})` : ""}`;
-  const vuelve = v.cantidad === 1 ? "La gorra vuelve al stock (+1)" : `Vuelven ${v.cantidad} unidades al stock`;
+  const vuelve = v.cantidad === 1 ? "El producto vuelve al stock (+1)" : `Vuelven ${v.cantidad} unidades al stock`;
   const tienda = v.visible
-    ? " y, como está publicada, vuelve a aparecer disponible en la tienda."
-    : ". Está oculta: no aparece en la tienda hasta que la publiques.";
+    ? " y, como está publicado, vuelve a aparecer disponible en la tienda."
+    : ". Está oculto: no aparece en la tienda hasta que lo publiques.";
 
   return (
     <li
@@ -167,7 +167,7 @@ function BloqueConjunta({ c }: { c: Extract<EntradaVenta, { tipo: "conjunta" }> 
               accion={anularVentaConjunta.bind(null, c.id)}
               etiqueta={`Anular la venta de ${plural(unidades, "producto")} del ${formatFechaCorta(c.fecha)}`}
               titulo={`¿Anular la venta de ${plural(unidades, "producto")} del ${formatFechaCorta(c.fecha)}?`}
-              detalle={`Se anula entera (${formatARS(c.totalCobrado)}) y vuelven al stock: ${nombres}. Las que estén publicadas vuelven a aparecer disponibles en la tienda.`}
+              detalle={`Se anula entera (${formatARS(c.totalCobrado)}) y vuelven al stock: ${nombres}. Los que estén publicados vuelven a aparecer disponibles en la tienda.`}
               textoConfirmar="Anular venta"
               textoPendiente="Anulando…"
               className={btnBorrarIcono}
