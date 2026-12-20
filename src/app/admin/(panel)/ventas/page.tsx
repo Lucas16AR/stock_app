@@ -3,7 +3,7 @@ import { formatARS } from "@/lib/pricing";
 import { primeraFoto } from "@/lib/fotos";
 import { plural } from "@/lib/acciones";
 import { esDiaValido, formatDiaLargo, hoyAR, nombreMesAR, rangoDiaAR } from "@/lib/fechas";
-import { totalesPorDia } from "@/lib/ventas";
+import { pagoDeVenta, sumarPagos, sumarTotales, totalVacio, totalesPorDia, type TotalDia } from "@/lib/ventas";
 import VentaForm, { type GorraVendible } from "@/components/admin/VentaForm";
 import CalendarioVentas from "@/components/admin/CalendarioVentas";
 import HistorialVentas, { type EntradaVenta, type FilaVenta } from "@/components/admin/HistorialVentas";
@@ -29,6 +29,9 @@ type VentaConsulta = {
   fecha: string;
   conjunta_id: number | null;
   precio_lista: number | null;
+  pago_efectivo: number | null;
+  pago_transferencia: number | null;
+  fiado: boolean;
   ventas_conjuntas: { total_lista: number; total_cobrado: number } | null;
   productos: {
     nombre: string;
@@ -39,7 +42,7 @@ type VentaConsulta = {
 };
 
 const SELECT_VENTA =
-  "id, cantidad, precio_venta, fecha, conjunta_id, precio_lista, ventas_conjuntas(total_lista, total_cobrado), productos(nombre, ref_interna, visible_publico, fotos_producto(path, orden))";
+  "id, cantidad, precio_venta, fecha, conjunta_id, precio_lista, pago_efectivo, pago_transferencia, fiado, ventas_conjuntas(total_lista, total_cobrado), productos(nombre, ref_interna, visible_publico, fotos_producto(path, orden))";
 
 export default async function VentasPage(props: PageProps<"/admin/ventas">) {
   const { dia: diaParam } = await props.searchParams;
@@ -70,10 +73,19 @@ export default async function VentasPage(props: PageProps<"/admin/ventas">) {
     // qué días hubo ventas y sumar el mes.
     supabase
       .from("ventas")
-      .select("fecha, cantidad, precio_venta")
+      .select("fecha, cantidad, precio_venta, pago_efectivo, pago_transferencia, fiado")
       .order("fecha", { ascending: false })
       .limit(10000)
-      .returns<{ fecha: string; cantidad: number; precio_venta: number }[]>(),
+      .returns<
+        {
+          fecha: string;
+          cantidad: number;
+          precio_venta: number;
+          pago_efectivo: number | null;
+          pago_transferencia: number | null;
+          fiado: boolean;
+        }[]
+      >(),
   ]);
 
   const gorras: GorraVendible[] = (gorrasRes.data ?? []).map((g) => ({
@@ -101,6 +113,7 @@ export default async function VentasPage(props: PageProps<"/admin/ventas">) {
       precio: Number(v.precio_venta),
       precioLista: v.precio_lista == null ? null : Number(v.precio_lista),
       fecha: v.fecha,
+      pago: pagoDeVenta(v),
     };
     if (v.conjunta_id == null) {
       entradas.push({ tipo: "suelta", venta: fila });
@@ -114,6 +127,7 @@ export default async function VentasPage(props: PageProps<"/admin/ventas">) {
         fecha: v.fecha,
         totalLista: Number(v.ventas_conjuntas?.total_lista ?? 0),
         totalCobrado: Number(v.ventas_conjuntas?.total_cobrado ?? 0),
+        pago: fila.pago,
         items: [],
       };
       conjuntas.set(v.conjunta_id, grupo);
@@ -121,13 +135,14 @@ export default async function VentasPage(props: PageProps<"/admin/ventas">) {
     }
     grupo.items.push(fila);
   }
+  for (const g of conjuntas.values()) g.pago = sumarPagos(g.items.map((v) => v.pago));
   const cantidadFilas = ventasRes.data?.length ?? 0;
 
   const dias = totalesPorDia(mesRes.data ?? []);
-  const delMes = Object.entries(dias).filter(([d]) => d.startsWith(hoy.slice(0, 7)));
-  const unidadesMes = delMes.reduce((acc, [, t]) => acc + t.unidades, 0);
-  const totalMes = delMes.reduce((acc, [, t]) => acc + t.total, 0);
-  const delDia = dia ? (dias[dia] ?? { unidades: 0, total: 0 }) : null;
+  const mes = sumarTotales(Object.entries(dias).filter(([d]) => d.startsWith(hoy.slice(0, 7))).map(([, t]) => t));
+  const unidadesMes = mes.unidades;
+  const totalMes = mes.total;
+  const delDia = dia ? (dias[dia] ?? totalVacio()) : null;
   const error = gorrasRes.error || ventasRes.error || mesRes.error;
 
   return (
@@ -162,6 +177,7 @@ export default async function VentasPage(props: PageProps<"/admin/ventas">) {
             )}
           </p>
         </div>
+        <ComoTePagaron t={delDia ?? mes} />
         <CalendarioVentas key={dia ?? ""} dia={dia} hoy={hoy} dias={dias} />
         <HistorialVentas
           entradas={entradas}
@@ -170,5 +186,27 @@ export default async function VentasPage(props: PageProps<"/admin/ventas">) {
         {!dia && cantidadFilas === 50 && <p className="text-xs text-muted">Se muestran las últimas 50 ventas. Para ver las de antes, elegí un día en el calendario.</p>}
       </section>
     </div>
+  );
+}
+
+// Cuánto entró en efectivo y cuánto por transferencia (y cuánto quedó
+// fiado) en el día elegido o en el mes.
+function ComoTePagaron({ t }: { t: TotalDia }) {
+  if (t.total === 0) return null;
+  const sinDato = t.total - t.efectivo - t.transferencia - t.fiado;
+  const partes = [
+    { nombre: "Efectivo", monto: t.efectivo, clase: "text-exito" },
+    { nombre: "Transferencia", monto: t.transferencia, clase: "text-foreground" },
+    { nombre: "Fiado", monto: t.fiado, clase: "text-accent" },
+    { nombre: "Sin dato", monto: sinDato >= 1 ? sinDato : 0, clase: "text-muted" },
+  ].filter((p) => p.monto > 0);
+  return (
+    <p className="-mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+      {partes.map((p) => (
+        <span key={p.nombre}>
+          {p.nombre}: <span className={`font-semibold ${p.clase}`}>{formatARS(p.monto)}</span>
+        </span>
+      ))}
+    </p>
   );
 }

@@ -70,7 +70,12 @@ function SegunVentas({ ventas, periodos }: { ventas: VentaParaSeparar[]; periodo
     () => ventas.filter((v) => v.dia >= elegido.desde && v.dia <= elegido.hasta),
     [ventas, elegido]
   );
-  const incluidas = delPeriodo.filter((v) => !sacadas.has(v.id));
+  // Las fiadas no se separan hasta cobrarlas (se cobran desde Ventas).
+  const incluidas = delPeriodo.filter((v) => v.forma !== "fiado" && !sacadas.has(v.id));
+  const fiadas = delPeriodo.filter((v) => v.forma === "fiado");
+  const enEfectivo = incluidas.reduce((s, v) => s + v.efectivo, 0);
+  const enTransferencia = incluidas.reduce((s, v) => s + v.transferencia, 0);
+  const sinDato = incluidas.filter((v) => v.forma === null).reduce((s, v) => s + v.cobrado, 0);
   const cobrado = incluidas.reduce((s, v) => s + v.cobrado, 0);
   const costo = incluidas.reduce((s, v) => s + v.costo, 0);
   const partes = separarSegunCosto(cobrado, costo);
@@ -103,19 +108,24 @@ function SegunVentas({ ventas, periodos }: { ventas: VentaParaSeparar[]; periodo
         ) : (
           <>
             <p className="mt-4 text-xs text-muted">
-              Destildá las que no cobraste todavía (fiadas) o que ya separaste.
+              Destildá las que ya separaste. Las fiadas no se cuentan hasta que las cobres: cuando te paguen, tocá
+              «Fiado» en el historial de Ventas y cargá cómo te pagaron.
             </p>
             <ul className="mt-2 divide-y divide-border">
               {delPeriodo.map((v) => {
                 const pct = porcentajeCosto(v.cobrado, v.costo);
                 const caro = costoMayorAlFijo(v.cobrado, v.costo);
-                const incluida = !sacadas.has(v.id);
+                const fiada = v.forma === "fiado";
+                const incluida = !fiada && !sacadas.has(v.id);
                 return (
                   <li key={v.id}>
-                    <label className={`flex cursor-pointer items-center gap-3 py-2 ${incluida ? "" : "opacity-50"}`}>
+                    <label
+                      className={`flex items-center gap-3 py-2 ${fiada ? "" : "cursor-pointer"} ${incluida ? "" : "opacity-50"}`}
+                    >
                       <input
                         type="checkbox"
                         checked={incluida}
+                        disabled={fiada}
                         onChange={() => alternar(v.id)}
                         className="h-4 w-4 shrink-0 accent-[var(--accent)]"
                       />
@@ -127,6 +137,9 @@ function SegunVentas({ ventas, periodos }: { ventas: VentaParaSeparar[]; periodo
                         <span className="block text-xs text-muted">
                           {formatFechaCorta(`${v.dia}T12:00:00-03:00`)} · costó {formatARS(v.costo)}
                           {v.costoEstimado && " (estimado)"}
+                        </span>
+                        <span className={`block text-xs ${fiada ? "font-semibold text-accent" : "text-muted"}`}>
+                          {textoPago(v)}
                         </span>
                       </span>
                       <span className="text-right">
@@ -149,6 +162,31 @@ function SegunVentas({ ventas, periodos }: { ventas: VentaParaSeparar[]; periodo
               </span>
               <span className="font-display text-2xl text-foreground">{formatARS(cobrado)}</span>
             </div>
+            {cobrado > 0 && (
+              <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                <div className="rounded-xl bg-background p-2 ring-1 ring-border">
+                  <span className="block text-xs text-muted">En efectivo</span>
+                  <span className="font-semibold text-exito">{formatARS(enEfectivo)}</span>
+                </div>
+                <div className="rounded-xl bg-background p-2 ring-1 ring-border">
+                  <span className="block text-xs text-muted">Por transferencia</span>
+                  <span className="font-semibold text-foreground">{formatARS(enTransferencia)}</span>
+                </div>
+              </div>
+            )}
+            {sinDato > 0 && (
+              <p className="mt-2 text-xs text-muted">
+                {formatARS(sinDato)} son de ventas sin forma de pago cargada: podés cargarla tocando «¿Cómo te
+                pagaron?» en el historial de Ventas.
+              </p>
+            )}
+            {fiadas.length > 0 && (
+              <p className="mt-2 text-xs text-muted">
+                Fiado sin cobrar en este período:{" "}
+                <strong className="text-accent">{formatARS(fiadas.reduce((s, v) => s + v.cobrado, 0))}</strong> (
+                {fiadas.length === 1 ? "1 venta" : `${fiadas.length} ventas`}).
+              </p>
+            )}
           </>
         )}
       </section>
@@ -181,6 +219,21 @@ function SegunVentas({ ventas, periodos }: { ventas: VentaParaSeparar[]; periodo
       )}
     </>
   );
+}
+
+function textoPago(v: VentaParaSeparar) {
+  switch (v.forma) {
+    case "efectivo":
+      return "Efectivo";
+    case "transferencia":
+      return "Transferencia";
+    case "mixto":
+      return `${formatARS(v.efectivo)} efectivo + ${formatARS(v.transferencia)} transf.`;
+    case "fiado":
+      return "Fiada: todavía no la cobraste";
+    default:
+      return "Sin forma de pago";
+  }
 }
 
 function MontoAMano() {

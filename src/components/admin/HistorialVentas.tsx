@@ -3,6 +3,8 @@ import { UndoIcon } from "@/components/icons";
 import { formatFecha, formatFechaCorta } from "@/lib/fechas";
 import { formatARS } from "@/lib/pricing";
 import { plural } from "@/lib/acciones";
+import type { Pago } from "@/lib/ventas";
+import BotonPago from "./BotonPago";
 import BotonBorrar from "./BotonBorrar";
 import MiniaturaProducto from "./MiniaturaProducto";
 import { btnBorrarIcono } from "./estilos";
@@ -18,11 +20,21 @@ export type FilaVenta = {
   // Solo en ventas de varios productos: el precio antes del descuento.
   precioLista: number | null;
   fecha: string;
+  pago: Pago;
 };
 
 export type EntradaVenta =
   | { tipo: "suelta"; venta: FilaVenta }
-  | { tipo: "conjunta"; id: number; fecha: string; totalLista: number; totalCobrado: number; items: FilaVenta[] };
+  | {
+      tipo: "conjunta";
+      id: number;
+      fecha: string;
+      totalLista: number;
+      totalCobrado: number;
+      // La suma del pago de los ítems (la forma de pago es de la venta entera).
+      pago: Pago;
+      items: FilaVenta[];
+    };
 
 const GRILLA =
   "md:grid md:grid-cols-[4rem_minmax(0,1fr)_6.5rem_4rem_7rem_7rem_2.5rem] md:items-center md:gap-4";
@@ -78,6 +90,9 @@ function FilaHistorial({ v }: { v: FilaVenta }) {
         <div className="min-w-0">
           <span className="block truncate text-sm font-semibold text-foreground">{v.nombre}</span>
           {v.ref_interna && <span className="block truncate text-xs text-muted">{v.ref_interna}</span>}
+          <span className="mt-1 block">
+            <BotonPago ventaId={v.id} total={v.precio * v.cantidad} pago={v.pago} />
+          </span>
         </div>
         {/* En el celular: fecha y "2 × $ 12.000" en una línea, debajo del nombre. */}
         <div className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted md:contents md:text-sm">
@@ -140,6 +155,9 @@ function BloqueConjunta({ c }: { c: Extract<EntradaVenta, { tipo: "conjunta" }> 
                 <span className="inline-block font-normal text-muted transition group-open:rotate-180">▾</span>
               </span>
               <span className="block truncate text-xs text-muted">{nombres}</span>
+              <span className="mt-1 block">
+                <BotonPago ventaId={c.items[0].id} total={c.totalCobrado} pago={c.pago} />
+              </span>
             </div>
             <div className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted md:contents md:text-sm">
               <span>{formatFecha(c.fecha)}</span>

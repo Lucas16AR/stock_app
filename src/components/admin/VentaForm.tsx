@@ -8,6 +8,7 @@ import { plural } from "@/lib/acciones";
 import { repartirCobrado } from "@/lib/ventas";
 import { TrashIcon } from "@/components/icons";
 import FormAccion from "./FormAccion";
+import CamposPago from "./CamposPago";
 import BotonEnviar from "./BotonEnviar";
 import Buscador from "./Buscador";
 import MiniaturaProducto from "./MiniaturaProducto";
@@ -237,6 +238,8 @@ export default function VentaForm({ gorras, hoy }: { gorras: GorraVendible[]; ho
               según su precio.
             </p>
           )}
+
+          <CamposPago key={`pago-${vuelta}`} total={varios ? (Number.isFinite(cobradoNum) ? cobradoNum : null) : validos ? lista : null} />
 
           <BotonEnviar textoPendiente="Registrando…" className={`${btnPrimario} sm:self-start`}>
             {varios ? `Registrar venta · ${formatARS(Number.isFinite(cobradoNum) ? cobradoNum : lista)}` : "Registrar venta"}

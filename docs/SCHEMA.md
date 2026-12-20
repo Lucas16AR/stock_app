@@ -85,6 +85,28 @@ Una función nueva necesita el mismo `revoke ... from public, anon`.
   y borra la venta. `anular_venta` sobre un ítem de una conjunta da
   `venta_en_conjunta`.
 
+## Forma de pago (tarea 010)
+
+`supabase/migrations/20261220000001_010_forma_pago.sql`.
+
+- En **`ventas`**: `pago_efectivo`, `pago_transferencia` (pesos de cada
+  forma) y `fiado` (bool, todavía sin cobrar; con `fiado` los dos montos
+  van en null). Las ventas de antes de la 010 tienen los dos montos en
+  null ("sin dato"). En una conjunta cada ítem guarda su parte: el
+  efectivo se reparte proporcional a precio_venta × cantidad (el redondeo
+  lo absorbe la línea más grande) y la transferencia es el resto de la
+  línea. Check `ventas_pago_check`.
+- **`fijar_pago(p_venta_id, p_forma, p_efectivo default null)`**: carga o
+  corrige el pago de una venta (o de su conjunta entera). `p_forma`:
+  `efectivo` | `transferencia` | `mixto` | `fiado`; con `mixto`,
+  `p_efectivo` va de 0 al total y el resto es transferencia. Errores:
+  `pago_invalido`, `efectivo_invalido:<total>`.
+- **`registrar_venta_con_pago(p_producto_id, p_cantidad, p_precio,
+  p_forma, p_efectivo, p_fecha)`** y
+  **`registrar_venta_conjunta_con_pago(p_items, p_total, p_forma,
+  p_efectivo, p_fecha)`**: las de siempre + `fijar_pago` en la misma
+  transacción. Son las que usa el formulario de Ventas.
+
 ## Compras, costo promedio y envío por lote (tarea 006)
 
 `supabase/migrations/20261117000001_006_compras.sql`. Todas
