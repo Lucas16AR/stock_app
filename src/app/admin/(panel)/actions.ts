@@ -16,7 +16,7 @@ import { esDiaValido, fechaParaGuardar, formatFechaCorta, hoyAR } from "@/lib/fe
 import { envioPorGorra, leerFechaLote, leerReparto } from "@/lib/lotes";
 import { leerCompra, mensajeErrorCompra, textoCompras } from "@/lib/compras";
 import { formatARS } from "@/lib/pricing";
-import { mensajeErrorVenta } from "@/lib/ventas";
+import { leerPago, mensajeErrorVenta, nombreFormaPago } from "@/lib/ventas";
 
 // Todas las acciones devuelven Resultado ({ ok, mensaje } o { ok, error })
 // en vez de ignorar el error de Supabase. El cliente (FormAccion /
@@ -525,24 +525,25 @@ export async function registrarVenta(formData: FormData): Promise<Resultado> {
   const hoy = hoyAR();
   if (dia > hoy) return fallo("La fecha de la venta no puede ser posterior a hoy.");
 
+  const total = conjunta ? cobrado : items[0].precio * items[0].cantidad;
+  const pago = leerPago(formData, total);
+  if (!pago.ok) return fallo(pago.error);
+
   const supabase = await createClient();
   const fecha = fechaParaGuardar(dia, hoy);
+  const conPago = { p_forma: pago.forma, p_efectivo: pago.efectivo, ...(fecha ? { p_fecha: fecha } : {}) };
   const { error } = conjunta
-    ? await supabase.rpc("registrar_venta_conjunta", {
-        p_items: items,
-        p_total: cobrado,
-        ...(fecha ? { p_fecha: fecha } : {}),
-      })
-    : await supabase.rpc("registrar_venta", {
+    ? await supabase.rpc("registrar_venta_conjunta_con_pago", { p_items: items, p_total: cobrado, ...conPago })
+    : await supabase.rpc("registrar_venta_con_pago", {
         p_producto_id: items[0].producto_id,
         p_cantidad: items[0].cantidad,
         p_precio: items[0].precio,
-        ...(fecha ? { p_fecha: fecha } : {}),
+        ...conPago,
       });
   if (error) return fallo(mensajeErrorVenta(error, "registrar la venta"));
 
   for (const it of items) revalidarVentas(it.producto_id);
-  const cuando = fecha ? ` (${formatFechaCorta(fecha)})` : "";
+  const cuando = `${fecha ? ` (${formatFechaCorta(fecha)})` : ""} · ${nombreFormaPago(pago.forma)}`;
   if (conjunta) {
     const unidades = items.reduce((acc, it) => acc + it.cantidad, 0);
     return exito(`Venta registrada: ${plural(unidades, "producto")} por ${formatARS(cobrado)}${cuando}`);
@@ -590,4 +591,21 @@ export async function anularVentaConjunta(conjuntaId: number): Promise<Resultado
   for (const it of items ?? []) revalidarVentas(it.producto_id);
   const unidades = (items ?? []).reduce((acc, it) => acc + it.cantidad, 0);
   return exito(`Venta anulada · ${plural(unidades, "producto volvió", "productos volvieron")} al stock`);
+}
+
+// Carga o corrige cómo se cobró una venta (ej. cobrar una fiada). En una
+// venta de varios productos cambia la venta entera (fijar_pago, migración
+// 010).
+export async function cambiarPago(ventaId: number, formData: FormData): Promise<Resultado> {
+  if (!Number.isInteger(ventaId)) return fallo("Pedido inválido. Recargá la página.");
+  const pago = leerPago(formData, null);
+  if (!pago.ok) return fallo(pago.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fijar_pago", { p_venta_id: ventaId, p_forma: pago.forma, p_efectivo: pago.efectivo });
+  if (error) return fallo(mensajeErrorVenta(error, "guardar la forma de pago"));
+
+  revalidatePath("/admin/ventas");
+  revalidatePath("/admin/separar");
+  return exito(pago.forma === "fiado" ? "Quedó como fiado" : `Forma de pago guardada: ${nombreFormaPago(pago.forma)}`);
 }

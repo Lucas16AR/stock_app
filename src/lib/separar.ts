@@ -42,6 +42,11 @@ export type VentaParaSeparar = {
   cobrado: number; // precio_venta × cantidad
   costo: number; // costo_unitario × cantidad (o el costo de hoy si no lo tiene)
   costoEstimado: boolean; // true si la venta no tenía el costo guardado
+  // Cómo se cobró (migración 010): pesos en efectivo y por transferencia.
+  // Una fiada todavía no se cobró y no se separa; sin dato: venta vieja.
+  forma: "efectivo" | "transferencia" | "mixto" | "fiado" | null;
+  efectivo: number;
+  transferencia: number;
 };
 
 export type ParteMonto = Parte & { monto: number; porcentajeReal: number };

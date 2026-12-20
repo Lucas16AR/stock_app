@@ -105,6 +105,15 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   los ítems proporcional a su precio (`repartirCobrado()` muestra la misma
   cuenta). En el historial (`HistorialVentas`) la conjunta es un bloque
   desplegable que se anula entera (`anularVentaConjunta`).
+- **Forma de pago (tarea 010)**: cada venta se cobra en efectivo,
+  transferencia, una parte de cada una o queda fiada. El formulario usa
+  `CamposPago` y registra con `registrar_venta_con_pago` /
+  `registrar_venta_conjunta_con_pago`; en el historial, `BotonPago` (el
+  chip de cada venta) la corrige o cobra una fiada con `fijar_pago`
+  (acción `cambiarPago`). Helpers en `src/lib/ventas.ts` (`leerPago`,
+  `pagoDeVenta`, `sumarPagos`). Ventas muestra cuánto entró en efectivo y
+  por transferencia en el día o el mes; Separar no cuenta las fiadas y
+  muestra el efectivo / transferencia de lo elegido.
 - **Historial por día**: en Ventas, `CalendarioVentas` despliega un
   calendario con los días que tuvieron ventas marcados (`totalesPorDia()`
   de `src/lib/ventas.ts`) y lleva a `/admin/ventas?dia=AAAA-MM-DD`, que
@@ -161,7 +170,8 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
   recompra es el costo real (`ventas.costo_unitario`) y la ganancia se
   reparte 21 : 15 : 7; marca los productos cuyo costo pasa el 57% y
   muestra cuánto faltaría o sobraría con el 57% fijo. **Monto a mano**
-  usa los % fijos. Las fiadas no se separan hasta cobrarlas.
+  usa los % fijos. Las fiadas (marcadas como fiado en Ventas) no se
+  pueden tildar hasta cobrarlas.
 - Los listados con interacción se separan en dos: la página (server
   component) hace el select y arma filas planas; la lista (client
   component, ej. `ListaProductos`) busca, filtra y dibuja. En el celular
