@@ -13,7 +13,7 @@ export default function SiteFooter() {
       <div className="mx-auto grid max-w-5xl gap-8 px-6 py-10 sm:grid-cols-[1.2fr_1fr]">
         <div>
           <div className="flex items-center gap-2">
-            <Image src="/brand/mark.png" alt="" width={48} height={29} className="h-8 w-auto rounded-md" />
+            <Image src="/brand/mark.webp" alt="" width={48} height={29} className="h-8 w-auto rounded-md" />
             <span className="font-display text-2xl tracking-wide text-foreground">INDY CAPS</span>
           </div>
           <p className="mt-2 max-w-xs text-sm text-muted">{SITE_TAGLINE}</p>

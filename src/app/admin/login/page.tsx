@@ -21,7 +21,7 @@ export default function LoginPage() {
       >
         <div className="mb-2 flex justify-center">
           <Image
-            src="/brand/logo.png"
+            src="/brand/logo.webp"
             alt="Indy Caps"
             width={200}
             height={160}
