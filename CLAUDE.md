@@ -190,8 +190,14 @@ admin protegido con login para cargar stock, lotes de compra y ventas.
 ## Marca y temas (INDY CAPS)
 
 - La identidad visual es **INDY CAPS**: acento rojo `#d6301f`, tipografía
-  display Bebas Neue + Inter. Los logos están en `public/brand/`
-  (`mark.png` isotipo para los headers, `logo.png` completo para el login).
+  display Bebas Neue + Inter. Los logos están en `public/brand/`: los
+  `.png` son los originales y las páginas usan las versiones livianas
+  (`mark.webp` isotipo para los headers, `logo.webp` completo para el
+  login).
+- **Las imágenes no pasan por el optimizador de Vercel**
+  (`images.unoptimized` en `next.config.ts`): el plan gratis tiene un tope
+  mensual y al pasarlo las fotos salen rotas. Se muestran tal cual están
+  guardadas, así que toda imagen nueva tiene que subirse ya liviana.
 - El sitio tiene **modo claro y oscuro**. Los colores viven como tokens en
   `src/app/globals.css` (`--background`, `--foreground`, `--card`,
   `--border`, `--input-border`, `--muted`, `--hover`, `--accent`,

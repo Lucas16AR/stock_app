@@ -8,7 +8,7 @@ export default function SiteHeader() {
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
           <Image
-            src="/brand/mark.png"
+            src="/brand/mark.webp"
             alt="Indy Caps"
             width={48}
             height={29}

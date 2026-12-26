@@ -46,7 +46,7 @@ export default function Hero({ disponibles }: { disponibles: number }) {
 
         <div className="hidden shrink-0 overflow-hidden rounded-[50%] bg-mark-bg px-7 py-6 shadow-2xl shadow-black/40 sm:block">
           <Image
-            src="/brand/mark.png"
+            src="/brand/mark.webp"
             alt=""
             width={180}
             height={108}

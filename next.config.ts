@@ -10,13 +10,11 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-    ],
+    // Las fotos se sirven tal cual están en Supabase, sin el optimizador de
+    // Vercel: el plan gratis incluye 5.000 transformaciones por mes y, al
+    // pasarlas, responde 402 y las fotos salen rotas (pasó el 26/12/2026).
+    // Las fotos ya se achican en el navegador al subirlas (FotosInput).
+    unoptimized: true,
   },
   async headers() {
     return [
